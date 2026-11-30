@@ -877,6 +877,17 @@ function installCard(){
     h("span",{class:"small", text:"Réponds aux questions dans Claude Code : la page se remplit en direct."}),
     h("div",{class:"hbar"}, h("i",{style:"width:"+Math.round(n/6*100)+"%"})));
 }
+function phoneCard(){
+  try { if (localStorage.getItem("alfred-phone-hidden")) return null; } catch(e){}
+  const li = t => h("li",{text:t});
+  return h("section",{class:"card"},
+    h("div",{class:"card-h"}, h("h2",{text:"Alfred sur ton téléphone"}),
+      h("button",{class:"x", type:"button", "aria-label":"Masquer ce guide", text:"×", onclick:() => { try { localStorage.setItem("alfred-phone-hidden","1"); } catch(e){} render(); }})),
+    h("div",{class:"card-b"}, h("ol",{class:"notes", style:"padding-left:18px"},
+      li("Le plus simple : appli Claude sur le téléphone, même compte, puis ouvre Alfred dans tes artefacts (épingle-le)."),
+      li("Icône sur l'écran d'accueil : ouvre le lien d'Alfred sur claude.ai dans ton navigateur, connecte-toi, puis Partager (iPhone) ou menu ⋮ (Android) et « Ajouter à l'écran d'accueil »."),
+      li("La voix ne marche pas dans l'appli mobile ni sur Safari. Sur Android, essaie dans Chrome."))));
+}
 function renderAccueil(){
   const projets = sorted();
   const open = [];
@@ -897,6 +908,7 @@ function renderAccueil(){
     installCard(),
     agendaCard(null),
     sinceCard(),
+    phoneCard(),
     projets.length ? h("section",{class:"tiles", "aria-label":"Projets"}, projets.map(tileFor)) : null,
     h("div",{class:"grid2"},
       h("div",{class:"col"}, chatPanel()),
@@ -958,8 +970,8 @@ function onSpeaker(){
 /* Voix locale du navigateur, utilisée pendant la conversation continue (le micro reste ouvert) */
 const synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
 let frVoice = null, frVoices = [], utterPending = 0, voiceSelect = null;
-let voicePref = "auto";
-try { voicePref = localStorage.getItem("alfred-voice-pref") || "auto"; } catch(e){}
+let voicePref = "claude:airy";
+try { voicePref = localStorage.getItem("alfred-voice-pref") || "claude:airy"; } catch(e){}
 let turnVoice = false, primed = false;
 function primeReading(){
   // appelé pendant ton clic ou ta touche Entrée : la lecture démarre « avec ton geste », puis attend la réponse
@@ -1111,36 +1123,36 @@ function resumeListening(){
   }, 300);
 }
 function feedSpeech(text, end){
-  const local = convo && !!synth;
-  if (!local){
-    if (convo) return;                         // pas de voix possible micro ouvert : réponse à l'écran
-    if (!ttsApi){ if (!ttsWarned){ ttsWarned = true; toast(NO_VOICE_MSG); } return; }
-    if (!voiceReplies && !turnVoice) return;
+  if (convo){
+    // mains libres avec la voix de l'ordinateur (choisie dans le menu) : lecture phrase par phrase, micro ouvert
+    if (!synth || prefClaude()) return;
+    let upto = text.length;
+    if (!end){
+      const re = /[.!?…](?=\s|$)|\n/g; let m, lastEnd = -1;
+      while ((m = re.exec(text))) lastEnd = m.index + 1;
+      upto = lastEnd;
+      if (upto <= speechPos || upto - speechPos < (speechPos === 0 ? 15 : 70)) return;
+    }
+    if (upto <= speechPos) return;
+    const chunk = cleanSpeech(text.slice(speechPos, upto)); speechPos = upto;
+    if (chunk){ setVoice("speaking"); sayLocal(chunk); }
+    return;
   }
-  let upto = text.length;
-  if (!end){
-    const re = /[.!?…](?=\s|$)|\n/g; let m, lastEnd = -1;
-    while ((m = re.exec(text))) lastEnd = m.index + 1;
-    upto = lastEnd;
-    if (upto <= speechPos || upto - speechPos < (speechPos === 0 ? 15 : 70)) return;
-  }
-  if (upto <= speechPos) return;
-  const chunk = cleanSpeech(text.slice(speechPos, upto));
-  speechPos = upto;
-  if (!chunk) return;
-  setVoice("speaking");
-  if (local){ sayLocal(chunk); return; }
-  const wasPrimed = primed;
-  const say = (retry) => ttsApi.add([{text:chunk.slice(0,1900), language:LANG(), voice:ttsVoiceId()}]).then(r => r, e => { throw e; }).catch(e => {
+  if (!end) return;                                   // voix Claude : la réponse entière, d'un seul coup
+  if (!ttsApi){ if (!ttsWarned){ ttsWarned = true; toast(NO_VOICE_MSG); } return; }
+  if (!voiceReplies && !turnVoice) return;
+  const full = cleanSpeech(text).slice(0,1900);
+  if (!full) return;
+  speechPos = text.length; setVoice("speaking"); sayClaude(full, 0);
+}
+function sayClaude(t, essai){
+  ttsApi.speak(t, {language:LANG(), voice:ttsVoiceId()}).then(() => { if (voiceState === "speaking" && !busy) resumeListening(); }).catch(e => {
     const c = e && e.code;
-    if (c === "busy" && retry){ setTimeout(() => say(false), 900); return; }
+    if (c === "busy" && essai < 5){ setTimeout(() => sayClaude(t, essai + 1), 700); return; }   // le micro finit de se fermer
     if (c === "stopped") return;
-    if (synth && turnVoice){ sayLocal(chunk); return; }        // secours : voix de l'ordinateur
     setVoice("idle");
-    toast("La voix n'a pas pu lire la réponse ("+(c || "erreur")+"). Touche « ▶ Écouter » sous la réponse.");
+    toast("Lecture automatique bloquée ("+(c || "erreur")+") : touche « ▶ Écouter » sous la réponse.");
   });
-  say(true);
-  if (wasPrimed) releasePrimed(true);
 }
 function chatPanel(){
   if (chatEl){ refreshChat(); return chatEl; }
@@ -1296,7 +1308,6 @@ async function send(spoken){
   if (!text && img) text = "Regarde cette photo et dis-moi ce que tu vois.";
   if (!text || busy || !sample){ if (voice) setVoice("idle"); return; }
   pendingImg = null; paintPhoto();
-  if (!voice && voiceReplies && ttsApi) primeReading();
   if (!voice){ inputEl.value = ""; inputEl.style.height = "auto"; }
   speechPos = 0;
   if (voice) setVoice("thinking");

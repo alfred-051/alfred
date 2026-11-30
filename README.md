@@ -9,6 +9,7 @@
 - **Un coffre organisé** : inbox, projets, domaines (cours, sport, argent…), ressources, journal, programmes, archives.
 - **6 commandes** : `/capture` (ranger une idée), `/tri-inbox` (tout classer), `/programme-semaine` (planifier), `/revue-hebdo` (bilan), `/mettre-a-jour-alfred`, et l'installation guidée.
 - **Ta page perso**, remplie en direct pendant l'installation, aux couleurs que tu choisis : tâches, habitudes et progression, courbes de suivi, agenda, mode holographique 3D.
+- **Mise à jour automatique** chaque soir (utilise un peu ton forfait Claude) et **guide téléphone**.
 - **Un chat qui agit** : écris ou parle (« ajoute une habitude », « passe en bleu »), envoie une photo. Chaque message utilise ton forfait Claude ; la voix ne marche pas sur tous les appareils.
 - **Un graphe de tes notes** (graphify) : Claude retrouve la bonne note sans tout relire, donc il use moins de messages.
 
