@@ -46,6 +46,7 @@ Chaque décision que je prends va dans le README du projet, au moment où je la 
 
 ## Routines
 - /capture : ranger une idée dans l'inbox.
+- /mettre-a-jour-alfred : recevoir la dernière version sans perdre ses notes.
 - /tri-inbox : classer l'inbox (dimanche).
 - /revue-hebdo : bilan de la semaine (dimanche).
 - /programme-semaine : programme de la semaine suivante (dimanche).

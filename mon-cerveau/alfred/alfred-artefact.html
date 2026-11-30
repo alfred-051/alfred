@@ -21,11 +21,6 @@
   --ok:#4cc38a;
   --warn:#e2a740;
   --bad:#ef5a5a;
-  --c-entreprise:#e8505a;
-  --c-portefeuille:#e2a740;
-  --c-etudes:#8ea6ff;
-  --c-sport:#4cc38a;
-  --c-alfred:#c6b3b0;
   --c-agenda:#8f8584;
   --sans:"Geist","Inter","Segoe UI",system-ui,sans-serif;
   --mono:"Geist Mono",ui-monospace,Consolas,monospace;
@@ -96,8 +91,8 @@ h2{font-size:15px;letter-spacing:-.005em}
 .sdot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;background:var(--dim)}
 .sdot.vert{background:var(--ok)} .sdot.orange{background:var(--warn)} .sdot.rouge{background:var(--bad)}
 .pdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
-.p-entreprise{background:var(--c-entreprise)} .p-portefeuille{background:var(--c-portefeuille)}
-.p-etudes{background:var(--c-etudes)} .p-sport{background:var(--c-sport)} .p-alfred{background:var(--c-alfred)} .p-agenda{background:var(--c-agenda)}
+
+.p-agenda{background:var(--c-agenda)}
 
 /* Tuiles projets */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
@@ -156,7 +151,10 @@ h2{font-size:15px;letter-spacing:-.005em}
 .ev .what span:last-child{overflow-wrap:anywhere}
 .ev .what .pdot{transform:translateY(-1px)}
 .ev .kind{font-size:11.5px;color:var(--dim);margin-left:4px;white-space:nowrap}
-.daytitle{font-size:13px;color:var(--muted);margin-top:14px;text-transform:capitalize}
+.daytitle{font-size:13px;color:var(--muted);margin-top:14px}
+.agenda-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.agenda-wide .day-block > .daytitle:first-child{margin-top:12px;font-size:14px;color:var(--fg);font-weight:600}
+@media (max-width:900px){.agenda-wide{grid-template-columns:minmax(0,1fr);gap:4px}}
 .note{font-size:12.5px;color:var(--dim);margin:10px 0 0}
 .note.warn{color:var(--warn)}
 
@@ -178,6 +176,23 @@ h2{font-size:15px;letter-spacing:-.005em}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:14px}
 .addrow input{min-width:0;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:9px 11px}
 .addrow input[type=date]{width:150px}
+
+/* Habitudes */
+.habits{list-style:none;margin:0;padding:0}
+.task.habit{align-items:center}
+.habit .sub{display:flex;gap:10px;align-items:center;margin-top:5px;flex-wrap:wrap}
+.habit.done .tx{color:var(--muted)}
+.streak{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.streak.hot{color:var(--red-hi)}
+.strip{display:flex;gap:3px}
+.strip i{width:9px;height:9px;border-radius:2px;background:var(--s3);display:block}
+.strip i.on{background:var(--red-hi)}
+.strip i.today{box-shadow:0 0 0 1px var(--line2)}
+.hprog{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.hprog b{color:var(--fg);font-weight:600}
+.hbar{height:4px;border-radius:2px;background:var(--s3);margin:12px 18px 0;overflow:hidden}
+.hbar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--red-hi));transition:width .3s}
+.addrow select{min-width:0;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:9px 10px}
 
 /* Suivi chiffré */
 .metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
@@ -211,7 +226,174 @@ h2{font-size:15px;letter-spacing:-.005em}
 .banner{font-size:13px;color:var(--warn);border:1px solid rgba(226,167,64,.3);background:rgba(226,167,64,.06);border-radius:12px;padding:10px 14px}
 .toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--s3);border:1px solid var(--line2);border-radius:12px;padding:11px 15px;font-size:14px;max-width:min(360px,calc(100vw - 32px));z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 
+/* Accueil : en-tête avec le système 3D */
+.home-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.home-head .clock{text-align:left;margin-top:12px;display:flex;gap:10px;align-items:baseline}
+.home-head .clock .t{font-size:15px;color:var(--muted)}
+.sys3d{position:relative;height:240px;min-width:0}
+.sys3d canvas{display:block;width:100%;height:100%;cursor:default}
+.sys3d.off{display:none}
+.home-head.solo{grid-template-columns:minmax(0,1fr);padding-bottom:18px}
+.s3labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.s3label{position:absolute;transform:translate(-50%,-175%);font-size:11.5px;color:var(--muted);white-space:nowrap;display:flex;gap:5px;align-items:center;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+
+.s3open{position:absolute;right:4px;bottom:4px;z-index:2;text-decoration:none;font-size:12px}
+
+/* Vue « tout en 3D » (test) */
+.immersive .rail,.immersive .tabbar{display:none}
+.immersive .app{grid-template-columns:minmax(0,1fr)}
+.immersive main{padding:0}
+.v3{position:fixed;inset:0;z-index:15;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1c0c0e 0%,#080505 72%)}
+.v3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.v3-top{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:14px;z-index:3}
+.v3-top a{text-decoration:none}
+.v3-title{font-size:13.5px;color:var(--muted)}
+.v3-title b{color:var(--fg);letter-spacing:.24em;font-weight:600}
+.v3-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--dim);text-align:center;width:min(92vw,640px);z-index:2;pointer-events:none}
+.v3 .s3labels{z-index:1}
+.v3 .s3label{font-size:12px}
+.v3 .s3label.ev{font-size:11px;color:var(--fg);opacity:.8;transform:translate(-50%,-150%)}
+.v3 .s3label.hb{transform:translate(-50%,120%);font-size:10.5px}
+.v3 .s3label.core{color:var(--fg);letter-spacing:.24em;font-weight:600;transform:translate(-50%,130%)}
+.v3-panel{position:absolute;z-index:3;top:calc(66px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:min(340px,calc(100vw - 32px));max-height:calc(100% - 150px);overflow:auto;
+  background:rgba(19,16,17,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line2);border-radius:var(--r);padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.v3-panel h3{font-size:18px;margin:2px 0 4px;letter-spacing:-.01em}
+.v3-panel .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.v3-panel p{margin:8px 0 0;font-size:14px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.v3-panel .tasks{margin-top:10px}
+@media (max-width:760px){.v3-panel{top:auto;bottom:calc(40px + env(safe-area-inset-bottom,0px));left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));width:auto;max-height:52%}}
+
+.holo::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(255,90,100,.045) 0 1px,transparent 1px 3px)}
+@media (prefers-reduced-motion:no-preference){.holo canvas{animation:holoflick 5s steps(1) infinite}}
+@keyframes holoflick{0%,100%{opacity:1}47%{opacity:.93}48%{opacity:1}83%{opacity:.96}}
+.s3label.holo-l{color:#ffd9dc;font-size:12px;letter-spacing:.04em;text-shadow:0 0 8px rgba(255,80,90,.8),0 1px 4px rgba(0,0,0,.9)}
+.s3label .hl-n{color:var(--muted)}
+
+/* Mode Alfred : l'orbe qui parle au centre, la conversation dessous, la journée à gauche, habitudes et projets à droite */
+.jv{position:fixed;inset:0;z-index:15;overflow:hidden;background:radial-gradient(ellipse 60% 50% at 50% 30%,#2c0d12 0%,#0d0607 55%,#030202 100%)}
+.jv::before{content:"";position:absolute;left:-40%;right:-40%;bottom:-6%;height:48%;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,70,80,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,70,80,.12) 1px,transparent 1px);background-size:64px 64px;
+  transform:perspective(520px) rotateX(64deg);transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 80%);mask-image:linear-gradient(to top,#000 5%,transparent 80%)}
+.jv::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.7) 100%)}
+@media (prefers-reduced-motion:no-preference){.jv::before{animation:jvfloor 7s linear infinite}}
+@keyframes jvfloor{to{background-position:0 64px,0 0}}
+.jv-top{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:14px}
+.jv-top a{text-decoration:none}
+.jv-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1;justify-content:flex-end}
+.jv-chip{flex:none;border:1px solid rgba(255,90,100,.38);background:rgba(25,8,11,.6);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.jv-chip:hover{color:var(--fg);border-color:var(--red-hi)}
+.jv-chip.on{color:#fff;background:rgba(161,28,38,.55);border-color:var(--red-hi);box-shadow:0 0 12px rgba(255,60,75,.35)}
+.jv-grid{position:absolute;z-index:2;top:calc(60px + env(safe-area-inset-top,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));
+  display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr) minmax(220px,290px);gap:24px}
+.jv-side{display:flex;flex-direction:column;gap:14px;min-height:0;overflow-y:auto;scrollbar-width:none;padding:2px 2px 8px}
+.jv-center{display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0}
+.jv-orb{position:relative;width:min(560px,100%);height:clamp(200px,38vh,400px);flex:none}
+.jv-orb .sys3d{height:100%}
+.jv-orb .s3open{display:none}
+.jv-state{flex:none;margin:-6px 0 8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,180,186,.75);text-shadow:0 0 10px rgba(255,70,80,.7)}
+.jv[data-voice="listening"] .jv-state,.jv[data-voice="speaking"] .jv-state{color:#fff}
+/* la conversation, au centre */
+.jv-center .chat{flex:1;min-height:0;height:auto;width:min(760px,100%);background:transparent;border:0;display:flex;flex-direction:column}
+.jv-center .chat > .card-h{padding:0 4px;justify-content:flex-end}
+.jv-center .chat > .card-h h2{display:none}
+.jv-center .msgs{padding:8px 6px;gap:14px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 40px);mask-image:linear-gradient(to bottom,transparent 0,#000 40px)}
+.jv-center .msg{font-size:15.5px;line-height:1.55}
+.jv-center .msg.ai{background:linear-gradient(90deg,rgba(161,28,38,.22),rgba(20,7,9,.35));border:0;border-left:2px solid var(--red-hi);border-radius:4px 14px 14px 4px;box-shadow:-6px 0 18px -10px rgba(255,70,80,.9);text-shadow:0 0 12px rgba(255,90,100,.25)}
+.jv-center .msg.user{background:rgba(255,236,233,.08);border:1px solid rgba(255,236,233,.14);color:var(--fg)}
+.jv-center .chips{padding:0 4px 10px;justify-content:center;flex-wrap:wrap;overflow:visible}
+.jv-center .voice-line{text-align:center;padding:0 6px 8px}
+.jv-center .composer{border:1px solid rgba(255,90,100,.4);border-radius:22px;background:rgba(20,7,9,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 30px rgba(255,60,75,.16);margin:0 2px 2px;padding:10px 12px;position:static}
+.jv-center .composer textarea{background:transparent;border-color:transparent}
+.jv-center .composer .mic{width:50px;height:50px}
+.jv-center .composer .mic.listening{box-shadow:0 0 0 6px rgba(232,80,90,.2),0 0 26px rgba(255,70,80,.7)}
+/* panneaux de côté, en verre avec coins de visée */
+.jv-card{--hc:rgba(255,150,158,.9);position:relative;background:linear-gradient(180deg,rgba(66,13,19,.5),rgba(16,6,8,.72));border:1px solid rgba(255,90,100,.3);border-radius:14px;padding:13px 15px 14px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 30px rgba(255,60,75,.1)}
+.jv-card::after{content:"";position:absolute;inset:5px;pointer-events:none;opacity:.8;
+  background:linear-gradient(var(--hc),var(--hc)) top left/14px 2px no-repeat,linear-gradient(var(--hc),var(--hc)) top left/2px 14px no-repeat,
+    linear-gradient(var(--hc),var(--hc)) bottom right/14px 2px no-repeat,linear-gradient(var(--hc),var(--hc)) bottom right/2px 14px no-repeat}
+.jv-card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.jv-card h3{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--red-hi)}
+.jv-clock{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em;text-shadow:0 0 16px rgba(255,80,90,.5)}
+.jv-sub{color:var(--muted);font-size:12.5px;margin:2px 0 8px;text-transform:none}
+.jv-count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.jv-link{background:none;border:0;padding:0;color:var(--red-hi);font-size:12px;cursor:pointer}
+.jv-link:hover{text-decoration:underline}
+.jv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.jv-list li{display:flex;gap:8px;align-items:baseline;min-width:0}
+.jv-list li > span:not(.cd):not(.jv-t){overflow-wrap:anywhere;flex:1;min-width:0}
+.jv-list .pdot{transform:translateY(-1px)}
+.jv-t{font-family:var(--mono);font-size:11.5px;color:var(--muted);min-width:40px}
+.jv-habits li{align-items:center}
+.jv-habits li.done label{color:var(--dim);text-decoration:line-through}
+.jv-habits label{cursor:pointer;flex:1;min-width:0;overflow-wrap:anywhere}
+.jv-habits input[type=checkbox]{appearance:none;flex:none;width:17px;height:17px;margin:0;border:1.5px solid rgba(255,120,130,.6);border-radius:5px;background:rgba(0,0,0,.3);cursor:pointer;display:grid;place-content:center}
+.jv-habits input[type=checkbox]:checked{background:var(--red);border-color:var(--red-hi);box-shadow:0 0 10px rgba(255,70,80,.6)}
+.jv-habits input[type=checkbox]:checked::after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.jv-projs{display:flex;flex-direction:column;gap:6px}
+.jv-proj{display:flex;flex-direction:column;gap:3px;text-align:left;background:rgba(0,0,0,.22);border:1px solid rgba(255,90,100,.16);border-radius:10px;padding:8px 10px;cursor:pointer;min-width:0}
+.jv-proj:hover{border-color:var(--red-hi);background:rgba(161,28,38,.2)}
+.jv-proj-h{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px}
+.jv-proj-h b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jv-kpi{font-family:var(--mono);font-size:12px;color:var(--fg)}
+.jv-next{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* une page ouverte par-dessus, comme un écran projeté */
+.jv-sheet{position:absolute;z-index:6;top:calc(60px + env(safe-area-inset-top,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(980px,calc(100vw - 32px));
+  display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(54,11,16,.92),rgba(14,6,8,.95));border:1px solid rgba(255,120,130,.6);border-radius:18px;box-shadow:0 0 80px rgba(255,60,75,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.jv-sheet[hidden]{display:none!important}
+.jv-sheet-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,90,100,.25)}
+.jv-sheet-h h2{font-size:18px;text-shadow:0 0 14px rgba(255,80,90,.5)}
+.jv-sheet-b{flex:1;min-height:0;overflow-y:auto;padding:18px}
+.jv-sheet-b .wrap{max-width:none;gap:16px}
+.jv-sheet-b .card,.jv-sheet-b .fact{background:rgba(28,9,12,.6);border-color:rgba(255,90,100,.28)}
+.jv-sheet-b .clock,.jv-sheet-b .source{display:none}
+@media (prefers-reduced-motion:no-preference){.jv-sheet:not([hidden]){animation:jvsheet .25s ease-out}}
+@keyframes jvsheet{from{transform:translateX(-50%) scale(.97)}to{transform:translateX(-50%) scale(1)}}
+@media (max-width:1080px){.jv-grid{grid-template-columns:minmax(0,1fr) minmax(200px,260px)}.jv-grid .jv-side:first-child{display:none}}
+@media (max-width:760px){
+  .jv-top{flex-wrap:wrap;row-gap:10px}
+  .jv-chips{order:5;flex:1 1 100%;justify-content:flex-start}
+  /* téléphone : tout l'écran défile au doigt (orbe, conversation, puis journée, habitudes et projets) */
+  .jv-grid{top:calc(100px + env(safe-area-inset-top,0px));bottom:0;display:flex;flex-direction:column;gap:14px;
+    overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  .jv-center{flex:none;min-height:0;order:-1}
+  .jv-grid .jv-side,.jv-grid .jv-side:first-child{display:flex;flex:none;overflow:visible;padding:0}
+  .jv-orb{height:24vh;min-height:150px}
+  .jv-orb canvas{touch-action:pan-y}
+  .jv-center .chat{flex:none}
+  .jv-center .msgs{max-height:55vh;min-height:180px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+  .jv-sheet{top:calc(100px + env(safe-area-inset-top,0px));width:calc(100vw - 16px)}
+  .jv-sheet-b{padding:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+}
+
+/* Brief du matin */
+.brief{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 16px;border-color:rgba(232,80,90,.3);background:linear-gradient(100deg,rgba(161,28,38,.18),var(--s1) 60%)}
+.brief .mk{width:28px;height:28px;border-radius:9px;display:grid;place-content:center;background:linear-gradient(145deg,#c42531,#5e0f15);font-weight:700;font-size:13px}
+.brief .bt{font-size:12px;font-family:var(--mono);color:var(--red-hi);letter-spacing:.06em;text-transform:uppercase}
+.brief p{margin:4px 0 0;white-space:pre-wrap;font-size:14.5px;overflow-wrap:anywhere}
+
+/* Voix */
+.mic{display:grid;place-content:center;width:44px;height:44px;padding:0;border-radius:50%;flex:none}
+.mic svg{width:20px;height:20px}
+.mic.listening{background:var(--red);border-color:var(--red-hi);color:#fff;box-shadow:0 0 0 6px rgba(232,80,90,.18)}
+.mic.speaking,.mic.thinking{border-color:var(--red-hi);color:var(--red-hi)}
+.mic.on{color:var(--red-hi)}
+.mic.convo{box-shadow:0 0 0 3px rgba(232,80,90,.35)}
+.mic.muted{color:var(--dim)}
+@media (prefers-reduced-motion:no-preference){.mic.listening{animation:micpulse 1.4s ease-in-out infinite}}
+@keyframes micpulse{50%{box-shadow:0 0 0 12px rgba(232,80,90,.06)}}
+.voice-line{padding:0 18px 10px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.voice-select{max-width:210px;min-width:0;background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:5px 8px;font-size:12.5px;color:var(--muted)}
+.listen{display:block;margin-top:6px;background:none;border:0;padding:0;color:var(--red-hi);font-size:12.5px;cursor:pointer}
+.listen:hover{text-decoration:underline}
+.photo-chip{display:flex;align-items:center;gap:10px;margin:0 18px 10px;padding:6px 10px;border:1px solid var(--line2);border-radius:10px;font-size:13px;color:var(--muted)}
+.photo-chip img{width:40px;height:40px;object-fit:cover;border-radius:6px}
+.voice-line b{color:var(--red-hi);font-weight:500}
+
 @media (max-width:1080px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.home-head{grid-template-columns:minmax(0,1fr);gap:0}.sys3d{height:190px}}
 
 /* Téléphone */
 @media (max-width:760px){
@@ -236,7 +418,7 @@ h2{font-size:15px;letter-spacing:-.005em}
   .addrow input[type=date]{width:100%}
   .card-h{padding:14px 16px 0}
   .card-b{padding:12px 16px 16px}
-  .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;
+  .tabbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;
     background:rgba(16,12,13,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
     padding:7px max(6px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;text-decoration:none;color:var(--dim);font-size:10.5px;font-weight:500;border-radius:10px;min-width:0}
@@ -246,11 +428,17 @@ h2{font-size:15px;letter-spacing:-.005em}
   .tabbar a[aria-current="page"] svg{color:var(--red-hi)}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
+.install{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;border-color:var(--red-hi)}
+.install .hbar{flex:1 1 100%;margin:0}
+.weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:end;height:150px}
+.weeks div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.weeks i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--red-hi),var(--red));min-height:2px}
+@media (max-width:760px){.tabbar{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(64px,1fr);overflow-x:auto}}
 </style>
 
 <div class="app">
   <aside class="rail">
-    <a class="brand" href="#accueil"><span class="mark" aria-hidden="true">J</span><span><b>Alfred</b><small>Mon deuxième cerveau</small></span></a>
+    <a class="brand" href="#accueil"><span class="mark" aria-hidden="true">A</span><span><b>ALFRED</b><small id="brandSub">Ton tableau</small></span></a>
     <nav class="nav" id="nav" aria-label="Pages"></nav>
     <div class="rail-foot" id="railFoot"></div>
   </aside>
@@ -259,43 +447,79 @@ h2{font-size:15px;letter-spacing:-.005em}
 <nav class="tabbar" id="tabbar" aria-label="Pages"></nav>
 <div class="toast" id="toast" hidden></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
 "use strict";
 
-/* ---------- CONFIG (remplie par le skill installer-alfred) ---------- */
-const CONFIG = /*Alfred_CONFIG*/{
-  prenom: "{{PRENOM}}",
-  profil: "{{PROFIL}}",
-  priorites: "{{PRIORITES}}",
-  pages: [ /* {id:"moyenne-14", label:"14 de moyenne", short:"Moyenne", mots:["maths","contrôle"]} */ ],
-  suggestions: ["Qu'est-ce que je fais en priorité ce soir ?","Mon agenda de la semaine","Où en sont mes projets ?"]
-}/*FIN_CONFIG*/;
+/* ---------- Configuration (lue dans la base : document config/page, rempli par Claude ou par le chat) ---------- */
+const CONFIG = {prenom:"", profil:"", priorites:"", langue:"fr", etape:null, suggestions:[], theme:{accent:"#e8505a", clair:false}, pages:[]};
 const COULEURS = ["#e8505a","#e2a740","#8ea6ff","#4cc38a","#c6b3b0","#3fd0c9","#b48cff","#ff8fb1"];
-(function(){ let css = ""; CONFIG.pages.forEach((p,k) => { const c = COULEURS[k % COULEURS.length]; css += ":root{--c-"+p.id+":"+c+"} .p-"+p.id+"{background:"+c+"} "; });
-  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); })();
-
-/* ---------- Pages et icônes ---------- */
+const RESERVES = ["accueil","habitudes","vue3d"];
 const ICON = {
   accueil:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
-  entreprise:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M9 6V4.5h6V6"/><path d="M3 12h18"/>',
-  portefeuille:'<path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/>',
-  etudes:'<path d="M3 8.5 12 4l9 4.5-9 4.5z"/><path d="M7 10.5V15c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.5"/>',
-  sport:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
-  alfred:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'
+  habitudes:'<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>',
+  projet:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>'
 };
-const PAGES = [{id:"accueil", label:"Accueil", short:"Accueil"}].concat(CONFIG.pages.map(p => ({id:p.id, label:p.label, short:p.short||p.label})));
+const PAGES = [{id:"accueil", label:"Accueil", short:"Accueil"}, {id:"habitudes", label:"Habitudes", short:"Habitudes"}];
 const PAGE_IDS = PAGES.map(p => p.id);
-const PROJ_IDS = PAGE_IDS.filter(i => i !== "accueil");
-const KEYWORDS = Object.fromEntries(CONFIG.pages.map(p => [p.id, (p.mots||[]).map(m => String(m).toLowerCase())]));
+const PROJ_IDS = [];
+const KEYWORDS = {};
+const LANG = () => CONFIG.langue === "en" ? "en" : "fr";
+const LOCALE = () => LANG() === "en" ? LOCALE() : "fr-FR";
+const qui = () => CONFIG.prenom || "la personne";
+
+/* Thème : tous les rouges de la page prennent la couleur choisie ; « clair » inverse fonds et textes. */
+function toHsl(r,g,b){ r/=255; g/=255; b/=255; const M=Math.max(r,g,b), m=Math.min(r,g,b), d=M-m, l=(M+m)/2; let hu=0, sa=0;
+  if (d){ sa = d/(1-Math.abs(2*l-1)); hu = M===r ? ((g-b)/d+6)%6 : M===g ? (b-r)/d+2 : (r-g)/d+4; hu*=60; } return [hu,sa,l]; }
+function fromHsl(hu,sa,l){ const c=(1-Math.abs(2*l-1))*sa, x=c*(1-Math.abs((hu/60)%2-1)), m=l-c/2;
+  const t = hu<60?[c,x,0]:hu<120?[x,c,0]:hu<180?[0,c,x]:hu<240?[0,x,c]:hu<300?[x,0,c]:[c,0,x]; return t.map(v => Math.round((v+m)*255)); }
+let CSS0 = null;
+function applyTheme(){
+  const st = document.querySelector("style:not([data-alfred])") || document.querySelector("style");
+  const all = [...document.querySelectorAll("style:not([data-alfred])")].find(x => x.textContent.includes("--red-hi:"));
+  if (!all) return;
+  if (CSS0 === null) CSS0 = all.textContent;
+  const t = CONFIG.theme || {}, hex = /^#[0-9a-f]{6}$/i.test(t.accent || "") ? t.accent : "#e8505a";
+  const [ah, as] = toHsl(...[1,3,5].map(i => parseInt(hex.slice(i,i+2),16)));
+  const delta = ah - 356, k = Math.min(1, as / 0.77);
+  const paint = (r,g,b) => {
+    if ((r+g+b === 0) || (r+g+b === 765)) return [r,g,b];
+    let [hu,sa,l] = toHsl(r,g,b);
+    if ((hu >= 335 || hu <= 25) && sa > 0){ hu = (hu + delta + 360) % 360; sa *= k; }
+    if (t.clair && (sa < .35 || l < .25 || l > .8)) l = 1 - l;
+    return fromHsl(hu,sa,l);
+  };
+  let css = CSS0.replace(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi, (m, x) => { const f = x.length === 3 ? [...x].map(c => c+c).join("") : x;
+      return "#"+paint(...[0,2,4].map(i => parseInt(f.slice(i,i+2),16))).map(v => v.toString(16).padStart(2,"0")).join(""); })
+    .replace(/rgba\((\d+),\s*(\d+),\s*(\d+),/g, (m,r,g,b) => "rgba("+paint(+r,+g,+b).join(",")+",");
+  css += ":root{--bad:#ef5a5a;color-scheme:"+(t.clair ? "light" : "dark")+"}";
+  css += ".sys3d canvas,.v3 canvas{filter:"+(t.clair ? "invert(1) hue-rotate("+(180+delta)+"deg)" : "hue-rotate("+delta+"deg) saturate("+k.toFixed(2)+")")+"}";
+  PROJ_IDS.forEach((id,n) => { const c = n === 0 ? hex : COULEURS[n % COULEURS.length]; css += ":root{--c-"+id+":"+c+"} .p-"+id+"{background:"+c+"} "; });
+  all.textContent = css;
+}
+let configKey = "";
+function applyConfig(d){
+  d = d || {};
+  Object.assign(CONFIG, {prenom:"", profil:"", priorites:"", langue:"fr", etape:null, suggestions:[], theme:{accent:"#e8505a", clair:false}, pages:[]}, d);
+  const pages = (Array.isArray(CONFIG.pages) ? CONFIG.pages : []).filter(p => p && /^[a-z0-9-]{1,40}$/.test(p.id) && !RESERVES.includes(p.id));
+  PAGES.splice(2, PAGES.length, ...pages.map(p => ({id:p.id, label:String(p.label || p.id), short:String(p.short || p.label || p.id)})));
+  PAGE_IDS.splice(0, PAGE_IDS.length, ...PAGES.map(p => p.id));
+  PROJ_IDS.splice(0, PROJ_IDS.length, ...pages.map(p => p.id));
+  for (const k in KEYWORDS) delete KEYWORDS[k];
+  for (const p of pages) KEYWORDS[p.id] = (p.mots || []).map(m => String(m).toLowerCase());
+  applyTheme();
+  const sub = document.getElementById("brandSub"); if (sub) sub.textContent = CONFIG.prenom ? "Le tableau de "+CONFIG.prenom : "Ton tableau";
+}
 
 /* ---------- État ---------- */
 const S = {
   projets:new Map(), journal:[], dbState:"loading", canWrite:false, editingNext:null, pendingRender:false,
   cal:{state:"loading", code:null, events:[], storedAt:null},
-  calMonth:null, calDay:null, lastSeen:null
+  calMonth:null, calDay:null, lastSeen:null,
+  habits:[], hlog:new Map(), editHabits:false
 };
-let db = null, mcp = null, sample = null, toolsOk = false, sampleState = "loading";
+let toolsMax = 20, dl = null, db = null, mcp = null, sample = null, toolsOk = false, sampleState = "loading";
 
 /* ---------- Outils ---------- */
 function h(tag, attrs, ...kids){
@@ -316,7 +540,7 @@ function svgIcon(id){
   const s = document.createElementNS("http://www.w3.org/2000/svg","svg");
   s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("fill","none"); s.setAttribute("stroke","currentColor");
   s.setAttribute("stroke-width","1.7"); s.setAttribute("stroke-linecap","round"); s.setAttribute("stroke-linejoin","round"); s.setAttribute("aria-hidden","true");
-  s.innerHTML = ICON[id] || '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'; return s;
+  s.innerHTML = ICON[id] || ICON.projet; return s;
 }
 const TZ = "Europe/Paris";
 function isoDay(d){ return new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d); }
@@ -336,7 +560,7 @@ function fmtNum(v, unite){
 }
 const STATUT = {vert:"En bonne voie", orange:"À surveiller", rouge:"En retard"};
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 4000); }
-function current(){ const id = (location.hash||"").replace(/^#/,""); return PAGE_IDS.includes(id) ? id : "accueil"; }
+function current(){ const id = (location.hash||"").replace(/^#/,""); return PAGE_IDS.includes(id) || id === "vue3d" ? id : "accueil"; }
 function sorted(){ return [...S.projets.entries()].map(([id,d]) => Object.assign({id},d)).filter(p => PROJ_IDS.includes(p.id)).sort((a,b) => (a.ordre||99)-(b.ordre||99)); }
 function pname(id){ const p = S.projets.get(id); return (p && (p.nomCourt||p.nom)) || (PAGES.find(x => x.id === id)||{}).label || id; }
 
@@ -352,7 +576,7 @@ function allEvents(filterPid){
     for (const e of (p.echeances||[])) out.push({date:String(e.date).slice(0,10), time:e.heure||null, title:e.texte, pid:p.id, kind:e.type||"Échéance", ds:e.type === "DS"});
     for (const t of (p.taches||[])) if (t.date && !t.fait) out.push({date:t.date, time:t.heure||null, title:t.texte, pid:p.id, kind:"Tâche"});
   }
-  for (const ev of S.cal.events) out.push({date:ev.date, time:ev.time, title:ev.title, pid:matchProjet(ev.title+" "+(ev.desc||"")), kind:"Agenda"});
+  for (const ev of S.cal.events) if (!/dashboard Alfred/i.test(ev.desc || "")) out.push({date:ev.date, time:ev.time, title:ev.title, pid:matchProjet(ev.title+" "+(ev.desc||"")), kind:"Agenda"});
   const list = filterPid ? out.filter(e => e.pid === filterPid) : out;
   return list.sort((a,b) => (a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99")));
 }
@@ -391,6 +615,72 @@ function addTask(pid, texte, date){
 function setTask(pid, tid, fait){ const p = S.projets.get(pid); if (!p) return Promise.resolve(); return writeDoc(pid, {taches:(p.taches||[]).map(t => t.id === tid ? {...t, fait} : {...t})}); }
 function removeTask(pid, tid){ const p = S.projets.get(pid); if (!p) return Promise.resolve(); return writeDoc(pid, {taches:(p.taches||[]).filter(t => t.id !== tid).map(t => ({...t}))}); }
 
+/* ---------- Habitudes quotidiennes ---------- */
+const pq = {};
+function writeAt(path, fn){
+  if (!db || !S.canWrite){ toast("Modification impossible ici : ouvre Alfred dans Claude, connecté à ton compte."); return Promise.reject(new Error("lecture seule")); }
+  const p = (pq[path] || Promise.resolve()).then(fn, fn);
+  pq[path] = p.catch(() => {});
+  return p.catch(e => { toast("Enregistrement refusé. Réessaie dans un instant."); throw e; });
+}
+function doneOn(day, hid){ return (S.hlog.get(day) || []).includes(hid); }
+function streak(hid){
+  let d = todayISO(); if (!doneOn(d, hid)) d = addDays(d, -1);
+  let n = 0; while (doneOn(d, hid) && n < 400){ n++; d = addDays(d, -1); }
+  return n;
+}
+function toggleHabit(hid, done){
+  const day = todayISO();
+  const cur = new Set(S.hlog.get(day) || []);
+  if (done) cur.add(hid); else cur.delete(hid);
+  const arr = [...cur];
+  S.hlog.set(day, arr);
+  return writeAt("habitudes_log/"+day, () => db.doc("habitudes_log/"+day).set({date:day, fait:arr}));
+}
+function saveHabits(items){ return writeAt("habitudes/config", () => db.doc("habitudes/config").set({items})); }
+function addHabit(texte, projet){
+  const items = S.habits.map(x => ({...x}));
+  items.push({id:"h"+Date.now().toString(36), texte:String(texte).slice(0,160), projet: PROJ_IDS.includes(projet) ? projet : (PROJ_IDS[0] || "general")});
+  return saveHabits(items);
+}
+function removeHabit(hid){ return saveHabits(S.habits.filter(x => x.id !== hid).map(x => ({...x}))); }
+function habitsCard(pid){
+  const list = S.habits.filter(x => !pid || x.projet === pid);
+  if (pid && !list.length) return null;
+  const day = todayISO();
+  const done = list.filter(x => doneOn(day, x.id)).length;
+  const rows = list.map(x => {
+    const id = "hb-"+x.id, on = doneOn(day, x.id);
+    const cb = h("input",{type:"checkbox", id, checked:on ? true : null, disabled:S.canWrite ? null : true});
+    cb.addEventListener("change", () => { toggleHabit(x.id, cb.checked).catch(()=>{}); render(); });
+    const s = streak(x.id);
+    const strip = h("span",{class:"strip", "aria-label":"Les 14 derniers jours"});
+    for (let i = 13; i >= 0; i--){ const d = addDays(day, -i); strip.append(h("i",{class:(doneOn(d, x.id) ? "on" : "")+(i === 0 ? " today" : ""), title:fmtDay(d,{weekday:"short"})})); }
+    return h("li",{class:"task habit"+(on ? " done" : "")}, cb,
+      h("div",{style:"min-width:0"}, h("label",{class:"tx", for:id, text:x.texte}),
+        h("div",{class:"sub"}, strip,
+          h("span",{class:"streak"+(s >= 3 ? " hot" : ""), text: s ? s+" j d'affilée" : "Pas encore de série"}),
+          pid ? null : h("a",{class:"ptag", href:"#"+x.projet}, h("i",{class:"pdot p-"+x.projet}), pname(x.projet)))),
+      S.editHabits && S.canWrite ? h("button",{class:"x", type:"button", title:"Retirer", "aria-label":"Retirer l'habitude : "+x.texte, text:"×", onclick:() => removeHabit(x.id).catch(()=>{})}) : h("span"));
+  });
+  let add = null;
+  if (S.editHabits && S.canWrite && !pid){
+    const tx = h("input",{type:"text", id:"hab-new", placeholder:"Nouvelle habitude…", maxlength:"160", "aria-label":"Nouvelle habitude"});
+    const sel = h("select",{id:"hab-proj", "aria-label":"Projet de l'habitude"}, PROJ_IDS.map(p => h("option",{value:p, text:pname(p)})));
+    const go = () => { const v = tx.value.trim(); if (!v) return; tx.value = ""; addHabit(v, sel.value).catch(()=>{}); };
+    tx.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); go(); } });
+    add = h("div",{class:"addrow"}, tx, sel, h("button",{class:"btn sm", type:"button", text:"Ajouter", onclick:go}));
+  }
+  const pct = list.length ? done/list.length : 0;
+  return h("section",{class:"card"},
+    h("div",{class:"card-h"}, h("h2",{text: pid ? "Habitudes du jour" : "Aujourd'hui"}),
+      h("div",{style:"display:flex;gap:10px;align-items:center"},
+        list.length ? h("span",{class:"hprog"}, h("b",{text:String(done)}), " / "+list.length+(done === list.length ? " · journée validée" : "")) : null,
+        !pid && S.canWrite ? h("button",{class:"btn ghost sm", type:"button", text:S.editHabits ? "Terminé" : "Gérer", onclick:() => { S.editHabits = !S.editHabits; render(); }}) : null)),
+    list.length ? h("div",{class:"hbar", "aria-hidden":"true"}, h("i",{style:"width:"+Math.round(pct*100)+"%"})) : null,
+    h("div",{class:"card-b"}, list.length ? h("ul",{class:"habits"}, rows) : h("p",{class:"notes", text:"Aucune habitude. Clique sur Gérer pour ajouter ce que tu veux faire chaque jour."}), add));
+}
+
 /* ---------- Navigation ---------- */
 function renderNav(){
   const cur = current();
@@ -410,7 +700,7 @@ function dataBanner(){
   if (S.dbState === "absent") return h("div",{class:"banner", text:"Données indisponibles ici : ouvre Alfred dans Claude (appli ou claude.ai), connecté à ton compte."});
   if (S.dbState === "lent") return h("div",{class:"banner", text:"Le tableau ne répond pas encore. Les données peuvent être en retard."});
   if (S.dbState === "erreur") return h("div",{class:"banner", text:"Connexion au tableau perdue. Recharge la page pour la rétablir."});
-  if (S.dbState === "ok" && !S.canWrite) return h("div",{class:"banner", text:"Lecture seule : seul "+CONFIG.prenom+" peut modifier ce tableau."});
+  if (S.dbState === "ok" && !S.canWrite) return h("div",{class:"banner", text:"Lecture seule : seul son propriétaire peut modifier ce tableau."});
   return null;
 }
 
@@ -514,12 +804,14 @@ function agendaCard(pid){
         h("button",{class:"btn ghost sm", type:"button", "aria-label":"Mois précédent", text:"‹", onclick:() => nav(-1)}),
         h("span",{class:"m", text:monthLabel}),
         h("button",{class:"btn ghost sm", type:"button", "aria-label":"Mois suivant", text:"›", onclick:() => nav(1)}))),
-    h("div",{class:"card-b"}, cal,
-      h("div",{class:"daytitle", text:fmtDay(S.calDay,{weekday:"long",month:"long"})}),
-      dayList.length ? h("ul",{class:"events"}, dayList.map(evRow)) : h("p",{class:"note", text:"Rien de prévu ce jour."}),
-      h("div",{class:"daytitle", text: pid ? "À venir" : "Les 7 prochains jours"}),
-      upcoming.length ? h("ul",{class:"events"}, upcoming.slice(0, pid ? 12 : 10).map(evRowDated)) : h("p",{class:"note", text:"Rien à venir."}),
-      calNote));
+    h("div",{class:"card-b"+(pid ? "" : " agenda-wide")},
+      h("div",{class:"cal-block"}, cal),
+      h("div",{class:"day-block"},
+        h("div",{class:"daytitle", text:(S.calDay === today ? "Aujourd'hui · " : "")+fmtDay(S.calDay,{weekday:"long",month:"long"})}),
+        dayList.length ? h("ul",{class:"events"}, dayList.map(evRow)) : h("p",{class:"note", text:"Rien de prévu ce jour."}),
+        pid ? h("div",{class:"daytitle", text:"À venir"}) : null,
+        pid ? (upcoming.length ? h("ul",{class:"events"}, upcoming.slice(0,12).map(evRowDated)) : h("p",{class:"note", text:"Rien à venir."})) : null,
+        calNote)));
 }
 
 /* ---------- Tâches ---------- */
@@ -552,7 +844,7 @@ function addRow(pid){
 /* ---------- Accueil ---------- */
 function greeting(){
   const hr = Number(new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,hour:"2-digit",hour12:false}).format(new Date()));
-  return (hr < 5 ? "Bonne nuit, " : hr < 18 ? "Bonjour, " : "Bonsoir, ")+CONFIG.prenom;
+  return (hr < 5 ? "Bonne nuit" : hr < 18 ? "Bonjour" : "Bonsoir")+(CONFIG.prenom ? ", "+CONFIG.prenom : "");
 }
 function clockEl(){
   const t = h("div",{class:"t num"}), d = h("div",{class:"d"});
@@ -568,7 +860,7 @@ function sinceCard(){
   for (const j of show) for (const it of (j.items||[])) items.push(it);
   return h("section",{class:"card since"},
     h("div",{class:"card-h"}, h("h2",{text: fresh.length ? "Depuis ta dernière visite" : "Dernière mise à jour"}), h("span",{class:"small", text:fmtStamp(show[0].at)})),
-    h("div",{class:"card-b"}, h("ul",null, items.slice(0,10).map(it => h("li",null, h("i",{class:"pdot p-"+(it.projet||"alfred")}), h("span",{text:(it.projet ? pname(it.projet)+" · " : "")+it.texte}))))));
+    h("div",{class:"card-b"}, h("ul",null, items.slice(0,10).map(it => h("li",null, h("i",{class:"pdot p-"+(it.projet||"general")}), h("span",{text:(it.projet ? pname(it.projet)+" · " : "")+it.texte}))))));
 }
 function tileFor(p){
   const m = (p.suivi||[])[0];
@@ -583,6 +875,14 @@ function tileFor(p){
     h("div",{class:"lbl", text: m ? m.label : "Pas encore de suivi chiffré"}),
     pts.length > 1 ? chart(pts, null, color) : null);
 }
+function installCard(){
+  const e = Number(CONFIG.etape);
+  if (S.dbState !== "ok" || (CONFIG.prenom && !(e >= 1 && e < 7))) return null;
+  const n = e >= 1 ? Math.min(e,6) : 0;
+  return h("section",{class:"card install"}, h("b",{text: n ? "Installation en cours : étape "+n+" sur 6" : "Bienvenue ! Ton Alfred se prépare."}),
+    h("span",{class:"small", text:"Réponds aux questions dans Claude Code : la page se remplit en direct."}),
+    h("div",{class:"hbar"}, h("i",{style:"width:"+Math.round(n/6*100)+"%"})));
+}
 function renderAccueil(){
   const projets = sorted();
   const open = [];
@@ -591,18 +891,23 @@ function renderAccueil(){
   const todoCard = h("section",{class:"card"},
     h("div",{class:"card-h"}, h("h2",{text:"À faire"}), h("span",{class:"small", text: open.length ? open.length+" ouvertes" : ""})),
     h("div",{class:"card-b"}, open.length ? h("ul",{class:"tasks"}, open.slice(0,12).map(o => taskItem(o.pid, o.t, true)))
-      : h("div",{class:"empty"}, h("b",{text: projets.length ? "Tout est fait" : "Rien à afficher"}), projets.length ? "Demande la suite à Claude." : "Claude remplit le tableau depuis le coffre.")));
+      : h("div",{class:"empty"}, h("b",{text: projets.length ? "Tout est fait" : "Rien à afficher"}), projets.length ? "Demande la suite à Claude." : "Dis à Alfred ce que tu veux faire, ou lance l'installation dans Claude Code.")));
+  const s3 = system3D();
   return h("div",{class:"wrap"},
-    h("header",{class:"head"},
-      h("div",null, h("div",{class:"eyebrow", text:"Alfred"}), h("h1",{text:greeting()}),
-        h("p",{class:"lede", text:"Tes projets, ton agenda et tes chiffres au même endroit. Pose une question à Alfred ou coche ce qui est fait."})),
-      clockEl()),
+    h("header",{class:"home-head"+(s3.classList.contains("off") ? " solo" : "")},
+      h("div",{style:"min-width:0"}, h("div",{class:"eyebrow", text:"Alfred"}), h("h1",{text:greeting()}),
+        h("p",{class:"lede", text:"Tes projets, ton agenda et tes chiffres au même endroit. Touche une planète pour ouvrir un projet."}),
+        clockEl()),
+      s3),
     dataBanner(),
+    installCard(),
+    briefCard(),
+    agendaCard(null),
     sinceCard(),
     projets.length ? h("section",{class:"tiles", "aria-label":"Projets"}, projets.map(tileFor)) : null,
     h("div",{class:"grid2"},
-      h("div",{class:"col"}, chatPanel(), todoCard),
-      h("div",{class:"col"}, agendaCard(null))));
+      h("div",{class:"col"}, chatPanel()),
+      h("div",{class:"col"}, todoCard)));
 }
 
 /* ---------- Chat (garde son état entre les rendus) ---------- */
@@ -610,7 +915,240 @@ const CHAT_KEY = "alfred-chat-v2";
 let turns = [];
 try { const raw = localStorage.getItem(CHAT_KEY); if (raw) turns = JSON.parse(raw).filter(t => t && (t.role === "user" || t.role === "assistant") && t.content).slice(-40); } catch(e){ turns = []; }
 function saveTurns(){ try { localStorage.setItem(CHAT_KEY, JSON.stringify(turns.slice(-40))); } catch(e){} }
-let chatEl = null, msgsEl, inputEl = null, sendBtn, stopBtn, chipsEl, ctl = null, busy = false;
+let chatEl = null, msgsEl, inputEl = null, sendBtn, stopBtn, chipsEl, micBtn, voiceLine, ctl = null, busy = false;
+
+/* ---------- Conversation vocale ---------- */
+let photoInput = null, photoBtn = null, photoChip = null, pendingImg = null, imagesOk = false, photoUrl = null;
+function paintPhoto(){
+  if (!photoChip) return;
+  if (photoUrl){ URL.revokeObjectURL(photoUrl); photoUrl = null; }
+  if (!pendingImg){ photoChip.hidden = true; photoChip.replaceChildren(); return; }
+  photoUrl = URL.createObjectURL(pendingImg);
+  photoChip.hidden = false;
+  photoChip.replaceChildren(h("img",{src:photoUrl, alt:"Photo jointe"}), h("span",{text:"Photo jointe : écris ta question, ou envoie directement."}),
+    h("button",{class:"x", type:"button", "aria-label":"Retirer la photo", text:"×", onclick:() => { pendingImg = null; paintPhoto(); }}));
+}
+let dict = null, ttsApi = null, voiceState = "idle", voiceBuf = "", silenceTimer = null, speechPos = 0, speakerBtn = null, ttsWarned = false, convo = false, ignoreUntil = 0;
+let voiceReplies = true;
+const VOICE = {level:0};   // intensité de la voix (0 à 1) : fait réagir l'hologramme quand Alfred parle ou t'écoute
+document.addEventListener("keydown", e => {
+  // Espace = le bouton micro, quand tu n'es pas en train d'écrire
+  if (e.key !== " " || e.repeat || !dict || !micBtn || micBtn.hidden) return;
+  if (e.target.closest && e.target.closest("input,textarea,select,button,a,[contenteditable]")) return;
+  e.preventDefault(); onMic();
+});
+try { voiceReplies = localStorage.getItem("alfred-voice-replies") !== "off"; } catch(e){}
+const NO_VOICE_MSG = "Pas de voix dans cette fenêtre. La voix de Alfred marche dans Google Chrome sur claude.ai, ou dans la fenêtre principale de l'appli Claude sur ordinateur. Pas dans Safari, l'appli mobile ni le volet Artifacts.";
+function paintSpeaker(){
+  if (!speakerBtn) return;
+  const on = !!ttsApi && voiceReplies;
+  speakerBtn.className = "btn mic"+(on ? " on" : " muted");
+  speakerBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  speakerBtn.title = !ttsApi ? "Voix indisponible dans cette fenêtre" : on ? "Réponses lues à voix haute (toucher pour couper)" : "Réponses muettes (toucher pour activer la voix)";
+  speakerBtn.setAttribute("aria-label", speakerBtn.title);
+}
+function onSpeaker(){
+  if (!ttsApi){ toast(NO_VOICE_MSG); return; }
+  voiceReplies = !voiceReplies;
+  try { localStorage.setItem("alfred-voice-replies", voiceReplies ? "on" : "off"); } catch(e){}
+  paintSpeaker();
+  if (voiceReplies){
+    ttsApi.speak(LANG() === "en" ? "Alfred voice enabled." : "Voix d'Alfred activée.", {language:LANG(), voice:ttsVoiceId()}).catch(e => {
+      const c = e && e.code;
+      if (c === "not_granted") toast("La lecture à voix haute est coupée pour Alfred : réactive-la dans le menu Autorisations de la page.");
+      else if (c === "busy") toast("Le micro est ouvert : la voix reprendra après.");
+      else if (c !== "stopped") toast("La voix n'a pas pu se lancer ("+(c || "erreur")+").");
+    });
+  } else ttsApi.stop().catch(()=>{});
+}
+
+/* Voix locale du navigateur, utilisée pendant la conversation continue (le micro reste ouvert) */
+const synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+let frVoice = null, frVoices = [], utterPending = 0, voiceSelect = null;
+let voicePref = "auto";
+try { voicePref = localStorage.getItem("alfred-voice-pref") || "auto"; } catch(e){}
+let turnVoice = false, primed = false;
+function primeReading(){
+  // appelé pendant ton clic ou ta touche Entrée : la lecture démarre « avec ton geste », puis attend la réponse
+  if (!ttsApi || primed) return;
+  primed = true;
+  ttsApi.speak([{text:"Ok.", language:LANG(), voice:ttsVoiceId()}]).catch(() => { primed = false; });
+  ttsApi.pause().catch(() => {});
+}
+function releasePrimed(play){
+  if (!primed) return;
+  primed = false;
+  if (play) ttsApi.resume().catch(() => {}); else ttsApi.stop().catch(() => {});
+}
+const CLAUDE_VOICES = [["buttery","Buttery"],["airy","Airy"],["glassy","Glassy"],["rounded","Rounded"]];
+function prefClaude(){ return voicePref.indexOf("claude:") === 0; }
+function ttsVoiceId(){ return prefClaude() ? voicePref.slice(7) : "airy"; }
+function voiceScore(v){
+  const n = (v.name || "").toLowerCase(); let sc = 0;
+  if (/natural|neural|online|premium|enhanced/.test(n)) sc += 6;
+  if (/google/.test(n)) sc += 2;
+  if (/female|woman|samantha|zira|aria|jenny|libby|sonia|ava|allison|susan|karen|moira|tessa|serena|emma|michelle|hazel|catherine|natasha|fiona|victoria|kate/.test(n)) sc += 5;
+  if (/\bmale\b|david|mark|guy|george|ryan|daniel|alex\b|fred|james|thomas|brian|christopher|eric|roger|steffan|william/.test(n)) sc -= 4;
+  if (/en-gb|uk/.test((v.lang || "").toLowerCase()+" "+n)) sc += 1;
+  if (v.localService === false) sc += 1;
+  return sc;
+}
+function pickVoice(){
+  try {
+    frVoices = synth.getVoices().filter(v => v.lang.toLowerCase().startsWith(LANG())).sort((a,b) => voiceScore(b) - voiceScore(a));
+    const saved = voicePref.indexOf("nav:") === 0 ? voicePref.slice(4) : null;
+    frVoice = frVoices.find(v => v.name === saved) || frVoices[0] || null;
+  } catch(e){ frVoices = []; frVoice = null; }
+  paintVoiceSelect();
+}
+function paintVoiceSelect(){
+  if (!voiceSelect) return;
+  const groups = [];
+  if (ttsApi) groups.push(h("optgroup",{label:"Voix Claude · plus belles, Espace pour répondre"},
+    CLAUDE_VOICES.map(([id, l]) => h("option",{value:"claude:"+id, text:"Claude · "+l}))));
+  if (frVoices.length) groups.push(h("optgroup",{label:"Voix de l'ordinateur · 100 % mains libres"},
+    frVoices.map(v => h("option",{value:"nav:"+v.name, text:v.name.replace(/^Microsoft |^Google /,"")+(/natural|neural|online|premium|enhanced/i.test(v.name) ? " ★" : "")}))));
+  voiceSelect.hidden = !groups.length;
+  voiceSelect.replaceChildren(...groups);
+  voiceSelect.value = prefClaude() ? voicePref : (frVoice ? "nav:"+frVoice.name : "");
+}
+function onVoicePick(){
+  voicePref = voiceSelect.value || "auto";
+  try { localStorage.setItem("alfred-voice-pref", voicePref); } catch(e){}
+  const line = LANG() === "en" ? "Hello. I'm Alfred, ready when you are." : "Salut "+CONFIG.prenom+". Je suis Alfred, prêt quand tu veux.";
+  if (synth){ try { synth.cancel(); } catch(e){} }
+  if (prefClaude()){
+    if (!ttsApi){ toast(NO_VOICE_MSG); return; }
+    ttsApi.speak(line, {language:LANG(), voice:ttsVoiceId()}).catch(e => { const c = e && e.code; if (c !== "stopped") toast("Voix Claude bloquée ("+(c || "erreur")+")."); });
+    return;
+  }
+  if (!synth) return;
+  frVoice = frVoices.find(v => "nav:"+v.name === voicePref) || frVoice;
+  const u = new SpeechSynthesisUtterance(line);
+  u.lang = frVoice ? frVoice.lang : LOCALE(); if (frVoice) u.voice = frVoice; u.rate = 1.0; u.pitch = 1.05;
+  synth.speak(u);
+}
+if (synth){ pickVoice(); try { synth.onvoiceschanged = pickVoice; } catch(e){} }
+function sayLocal(text){
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = frVoice ? frVoice.lang : LOCALE(); if (frVoice) u.voice = frVoice; u.rate = 1.0; u.pitch = 1.05;
+  utterPending++;
+  u.onboundary = () => { VOICE.level = 1; };
+  u.onend = u.onerror = () => { utterPending = Math.max(0, utterPending - 1); if (!utterPending) resumeListening(); };
+  synth.speak(u);
+}
+function stopSpeaking(){
+  if (synth){ try { synth.cancel(); } catch(e){} }
+  utterPending = 0;
+  if (ttsApi) ttsApi.stop().catch(()=>{});
+}
+function setVoice(st, line){
+  voiceState = st;
+  if (!micBtn) return;
+  micBtn.className = "btn mic"+(st === "idle" ? "" : " "+st)+(convo ? " convo" : "");
+  micBtn.setAttribute("aria-label", !convo ? "Démarrer une conversation avec Alfred" : st === "listening" ? "Arrêter la conversation" : "Interrompre Alfred");
+  micBtn.title = micBtn.getAttribute("aria-label");
+  const msg = line != null ? line
+    : st === "starting" ? "Ouverture du micro…"
+    : st === "listening" ? "Mains libres : parle, Alfred répond dès que tu t'arrêtes · touche le micro pour arrêter"
+    : st === "thinking" ? "Alfred réfléchit · touche le micro pour l'interrompre"
+    : st === "speaking" ? "Alfred parle · touche le micro pour lui couper la parole"
+    : "";
+  voiceLine.hidden = !msg;
+  voiceLine.replaceChildren(st === "listening" && line ? h("b",{text:"Toi : "}) : null, msg);
+  paintJvState();
+}
+function onMic(){
+  if (!dict) return;
+  if (convo){
+    if (voiceState === "speaking" || voiceState === "thinking"){
+      stopSpeaking(); if (busy && ctl) ctl.abort();
+      voiceBuf = ""; ignoreUntil = Date.now() + 400; setVoice("listening");
+      return;
+    }
+    endConvo(); return;
+  }
+  stopSpeaking(); if (busy && ctl) ctl.abort();
+  voiceBuf = ""; convo = true; turnVoice = false;
+  if (!synth) toast("Ce navigateur ne peut pas parler pendant que le micro est ouvert : Alfred répondra à l'écran.");
+  const p = dict.start({language:LANG()});
+  setVoice("starting");
+  p.then(() => { if (convo && voiceState === "starting") setVoice("listening"); }).catch(e => {
+    convo = false; setVoice("idle");
+    const c = e && e.code;
+    if (c === "not_granted") toast("Micro refusé pour Alfred : tu peux le réactiver dans le menu Autorisations de la page.");
+    else if (c === "unavailable"){ micBtn.hidden = true; toast("La dictée n'est pas disponible ici."); }
+    else if (c === "rate_limited") toast("Trop de dictées en même temps. Réessaie dans un instant.");
+    else if (c !== "stopped" && c !== "dismissed") toast("Le micro n'a pas pu démarrer ("+(c || "erreur")+").");
+  });
+}
+function endConvo(){
+  convo = false; clearTimeout(silenceTimer); voiceBuf = "";
+  if (dict) dict.stop().catch(()=>{});
+  stopSpeaking(); if (busy && ctl) ctl.abort();
+  setVoice("idle");
+}
+function isStopCmd(t){ return /\b(stop|stopp?e?|arr[eê]te)\b[\s,.!]*(alfred|alfrede|alfrèd)\b/i.test(String(t||"")); }
+function armSilence(){ clearTimeout(silenceTimer); silenceTimer = setTimeout(sendHeard, 1300); }
+function sendHeard(){
+  clearTimeout(silenceTimer);
+  if (!convo || voiceState !== "listening") return;
+  const txt = voiceBuf.trim(); voiceBuf = "";
+  if (!txt) return;
+  if (isStopCmd(txt)){ endConvo(); toast("Conversation arrêtée."); return; }
+  if (prefClaude() && ttsApi){
+    // voix Claude choisie : la plateforme interdit qu'elle parle micro ouvert, donc on ferme le micro le temps de la réponse
+    convo = false; turnVoice = true; setVoice("thinking");
+    dict.stop().catch(()=>{}).then(() => send(txt));
+    return;
+  }
+  // voix de l'ordinateur : vrai mains libres, le micro reste ouvert et Alfred t'écoute à nouveau après sa réponse
+  send(txt);
+}
+function resumeListening(){
+  if (!convo){
+    if ((voiceState === "speaking" || voiceState === "thinking") && !busy){
+      if (turnVoice){ turnVoice = false; setVoice("idle", "À toi : appuie sur Espace (ou touche le micro) pour répondre"); }
+      else setVoice("idle");
+    }
+    return;
+  }
+  setTimeout(() => {
+    if (convo && !busy && utterPending === 0 && voiceState !== "listening"){ voiceBuf = ""; ignoreUntil = Date.now() + 700; setVoice("listening"); }
+  }, 300);
+}
+function feedSpeech(text, end){
+  const local = convo && !!synth;
+  if (!local){
+    if (convo) return;                         // pas de voix possible micro ouvert : réponse à l'écran
+    if (!ttsApi){ if (!ttsWarned){ ttsWarned = true; toast(NO_VOICE_MSG); } return; }
+    if (!voiceReplies && !turnVoice) return;
+  }
+  let upto = text.length;
+  if (!end){
+    const re = /[.!?…](?=\s|$)|\n/g; let m, lastEnd = -1;
+    while ((m = re.exec(text))) lastEnd = m.index + 1;
+    upto = lastEnd;
+    if (upto <= speechPos || upto - speechPos < (speechPos === 0 ? 15 : 70)) return;
+  }
+  if (upto <= speechPos) return;
+  const chunk = cleanSpeech(text.slice(speechPos, upto));
+  speechPos = upto;
+  if (!chunk) return;
+  setVoice("speaking");
+  if (local){ sayLocal(chunk); return; }
+  const wasPrimed = primed;
+  const say = (retry) => ttsApi.add([{text:chunk.slice(0,1900), language:LANG(), voice:ttsVoiceId()}]).then(r => r, e => { throw e; }).catch(e => {
+    const c = e && e.code;
+    if (c === "busy" && retry){ setTimeout(() => say(false), 900); return; }
+    if (c === "stopped") return;
+    if (synth && turnVoice){ sayLocal(chunk); return; }        // secours : voix de l'ordinateur
+    setVoice("idle");
+    toast("La voix n'a pas pu lire la réponse ("+(c || "erreur")+"). Touche « ▶ Écouter » sous la réponse.");
+  });
+  say(true);
+  if (wasPrimed) releasePrimed(true);
+}
 function chatPanel(){
   if (chatEl){ refreshChat(); return chatEl; }
   msgsEl = h("div",{class:"msgs", "aria-live":"polite"});
@@ -618,27 +1156,55 @@ function chatPanel(){
   inputEl.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); } });
   inputEl.addEventListener("input", () => { inputEl.style.height = "auto"; inputEl.style.height = Math.min(inputEl.scrollHeight,150)+"px"; });
   sendBtn = h("button",{class:"btn primary", type:"button", text:"Envoyer", onclick:() => send()});
-  stopBtn = h("button",{class:"btn", type:"button", text:"Stop", hidden:true, onclick:() => ctl && ctl.abort()});
-  const SUGG = CONFIG.suggestions;
+  stopBtn = h("button",{class:"btn", type:"button", text:"Stop", hidden:true, onclick:() => { ctl && ctl.abort(); if (ttsApi) ttsApi.stop().catch(()=>{}); }});
+  micBtn = h("button",{class:"btn mic", type:"button", "aria-label":"Parler à Alfred", title:"Parler à Alfred", hidden:true, onclick:onMic},
+    (() => { const s = document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("fill","none"); s.setAttribute("stroke","currentColor"); s.setAttribute("stroke-width","1.8"); s.setAttribute("stroke-linecap","round"); s.innerHTML = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'; return s; })());
+  voiceLine = h("div",{class:"voice-line", "aria-live":"polite", hidden:true});
+  speakerBtn = h("button",{class:"btn mic muted", type:"button", onclick:onSpeaker},
+    (() => { const s = document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("fill","none"); s.setAttribute("stroke","currentColor"); s.setAttribute("stroke-width","1.8"); s.setAttribute("stroke-linecap","round"); s.setAttribute("stroke-linejoin","round"); s.innerHTML = '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'; return s; })());
+  paintSpeaker();
+  photoInput = h("input",{type:"file", accept:"image/*", capture:"user", hidden:true, id:"alfred-photo"});
+  photoInput.addEventListener("change", () => { const f = photoInput.files && photoInput.files[0]; photoInput.value = ""; if (f){ pendingImg = f; paintPhoto(); } });
+  photoBtn = h("button",{class:"btn mic muted", type:"button", title:"Montrer une photo à Alfred (appareil photo)", "aria-label":"Montrer une photo à Alfred", hidden:true, onclick:() => photoInput.click()},
+    (() => { const s = document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("fill","none"); s.setAttribute("stroke","currentColor"); s.setAttribute("stroke-width","1.8"); s.setAttribute("stroke-linejoin","round"); s.innerHTML = '<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'; return s; })());
+  photoChip = h("div",{class:"photo-chip", hidden:true});
+  const SUGG = (CONFIG.suggestions && CONFIG.suggestions.length) ? CONFIG.suggestions : ["Qu'est-ce que je fais ce soir ?","Ajoute une habitude : lire 10 minutes","Passe ma page en bleu"];
   chipsEl = h("div",{class:"chips"}, SUGG.map(s => h("button",{class:"chip", type:"button", text:s, onclick:() => { inputEl.value = s; send(); }})));
   chatEl = h("section",{class:"card chat"},
     h("div",{class:"card-h"}, h("h2",{text:"Parler à Alfred"}),
-      h("button",{class:"btn ghost sm", type:"button", text:"Nouvelle conversation", onclick:() => { if (busy) return; turns = []; saveTurns(); paintMsgs(); }})),
-    msgsEl, chipsEl, h("div",{class:"composer"}, inputEl, stopBtn, sendBtn));
+      h("div",{style:"display:flex;gap:8px;align-items:center;min-width:0"},
+        (() => { voiceSelect = h("select",{class:"voice-select", id:"alfred-voice", "aria-label":"Voix d'Alfred en conversation", title:"Voix d'Alfred (★ = voix naturelle)", hidden:true}); voiceSelect.addEventListener("change", onVoicePick); paintVoiceSelect(); return voiceSelect; })(),
+        h("button",{class:"btn ghost sm", type:"button", text:"Nouvelle conversation", onclick:() => { if (busy) return; turns = []; saveTurns(); paintMsgs(); }}))),
+    msgsEl, chipsEl, voiceLine, h("p",{class:"note", style:"padding:0 18px 8px", text:"Chaque message utilise ton forfait Claude."}), photoChip, photoInput, h("div",{class:"composer"}, micBtn, speakerBtn, photoBtn, inputEl, stopBtn, sendBtn));
   paintMsgs(); refreshChat();
   return chatEl;
 }
-function bubble(role, text, extra){ return h("div",{class:"msg "+(role === "user" ? "user" : "ai")+(extra ? " "+extra : ""), text}); }
+function cleanSpeech(t){ return String(t||"").replace(/[*#_`>|]/g, "").replace(/\s+/g, " ").trim(); }
+function speakNow(text){
+  if (!ttsApi){ toast(NO_VOICE_MSG); return; }
+  ttsApi.speak(cleanSpeech(text).slice(0,1900), {language:LANG(), voice:ttsVoiceId()}).catch(e => {
+    const c = e && e.code;
+    if (c !== "stopped") toast("Voix bloquée ("+(c || "erreur")+")."+(c === "busy" ? " Le micro est encore ouvert." : c === "not_granted" ? " Réactive la lecture à voix haute dans le menu Autorisations de la page." : ""));
+  });
+}
+function bubble(role, text, extra){
+  const el = h("div",{class:"msg "+(role === "user" ? "user" : "ai")+(extra ? " "+extra : ""), text});
+  if (role !== "user" && !extra && ttsApi) el.append(h("button",{class:"listen", type:"button", "aria-label":"Écouter cette réponse", text:"▶ Écouter", onclick:() => speakNow(text)}));
+  return el;
+}
 function paintMsgs(){
   if (!msgsEl) return;
   msgsEl.replaceChildren();
-  if (!turns.length) msgsEl.append(bubble("assistant","Je connais ton tableau, ton agenda et tes chiffres. Demande-moi quoi faire ce soir, où en est un projet, ou d'ajouter une tâche."));
+  if (!turns.length) msgsEl.append(bubble("assistant","Salut"+(CONFIG.prenom ? " "+CONFIG.prenom : "")+" ! Pose-moi une question, ou demande-moi un changement : ajouter une tâche, une habitude, un projet, changer les couleurs."));
   for (const t of turns) msgsEl.append(bubble(t.role, t.content));
   msgsEl.scrollTop = msgsEl.scrollHeight;
 }
 function refreshChat(){
   if (!chatEl) return;
   const off = sampleState === "off";
+  if (micBtn) micBtn.hidden = !dict || off;
+  if (speakerBtn){ speakerBtn.hidden = off; paintSpeaker(); }
+  if (photoBtn) photoBtn.hidden = off || !imagesOk;
   inputEl.disabled = off; sendBtn.disabled = off || busy; chipsEl.hidden = off || busy || turns.length > 0; stopBtn.hidden = !busy;
   inputEl.placeholder = off ? "Alfred répond seulement dans Claude (appli ou claude.ai), connecté." : sampleState === "loading" ? "Connexion…" : "Écris à Alfred…";
 }
@@ -654,20 +1220,63 @@ function contextBlock(){
   }));
   const agenda = allEvents(null).filter(e => e.date >= today && e.date <= addDays(today, 14)).map(e => e.date+(e.time?" "+e.time:"")+" · "+e.kind+" · "+e.title+(e.pid?" ["+e.pid+"]":""));
   const journal = S.journal.slice(0,5).map(j => fmtStamp(j.at)+" : "+(j.items||[]).map(i => i.texte).join(" ; "));
+  const hab = S.habits.map(x => (doneOn(today, x.id) ? "[x] " : "[ ] ")+x.texte+" (série de "+streak(x.id)+" j, id "+x.id+")");
   const now = new Date().toLocaleString("fr-FR",{timeZone:TZ,weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  return "\n\nNous sommes le "+now+" (heure de Paris).\nAgenda Google : "+(S.cal.state === "ok" ? "lu" : "non disponible")+".\nAgenda des 14 prochains jours :\n"+agenda.join("\n")+
+  return "\n\nNous sommes le "+now+" (heure de Paris).\nHabitudes quotidiennes d'aujourd'hui :\n"+(hab.join("\n") || "aucune")+"\nAgenda Google : "+(S.cal.state === "ok" ? "lu" : "non disponible")+".\nAgenda des 14 prochains jours :\n"+agenda.join("\n")+
     "\n\nDernières mises à jour faites par Claude :\n"+journal.join("\n")+"\n\nProjets (JSON) :\n"+JSON.stringify(data).slice(0,60000);
 }
-const RULES =
-"Tu es Alfred, l'assistant personnel de "+CONFIG.prenom+" : "+CONFIG.profil+" "+
-"Priorités : "+CONFIG.priorites+"\n"+
-"Règles :\n- Réponds en français, directement, comme dans une vraie conversation : phrases courtes, pas de préambule, pas de liste quand une phrase suffit.\n"+
-"- Zéro invention : appuie-toi seulement sur les données ci-dessous. Si une info manque, dis-le simplement. Précise si un chiffre est estimé ou daté.\n"+
-"- Pas de conseil d'investissement personnalisé et jamais d'ordre de bourse : tu peux rappeler ses propres règles écrites dans le tableau.\n"+
+const rules = () =>
+"Tu es Alfred, l'assistant personnel de "+qui()+". "+(CONFIG.profil || "")+"\n"+
+"Priorités : "+(CONFIG.priorites || "pas encore notées")+"\n"+
+"Règles :\n- LANGUE : réponds en "+(LANG() === "en" ? "anglais simple (la personne s'entraîne)" : "français")+", tutoiement, phrases courtes, pas de préambule.\n"+
+"- Tu réponds à toutes les questions (cours, devoirs expliqués pas à pas, projets, sport, méthode, conversation).\n"+
+"- Pour sa vie à elle ou lui (projets, notes, agenda, chiffres, tâches, habitudes) : seulement les données ci-dessous ou l'outil lire_agenda, rien d'inventé.\n"+
+"- Tu n'as pas accès à internet : dis-le pour l'actualité ou un fait récent.\n"+
+"- Calculs : étape par étape et vérifiés.\n"+
+"- Pas de conseil d'investissement, pas de conseil médical, aucun achat proposé.\n"+
 "- Ne demande jamais de mot de passe ni de donnée bancaire.\n"+
-"- Outils : ajouter_tache et cocher_tache modifient le tableau. Utilise-les seulement si "+CONFIG.prenom+" le demande clairement, puis dis en une phrase ce que tu as fait.\n"+
-"- Pour une mise à jour de fond (notes, emploi du temps, chiffres), dis-lui de la demander à Claude, qui met le tableau à jour depuis le coffre.";
+"- Quand un message commence par [voix], réponds en 2 ou 3 phrases, sans liste, symbole ni emoji.\n"+
+"- Les outils modifient la page (tâches, habitudes, projets, chiffres, échéances, couleurs). Utilise-les quand "+qui()+" le demande clairement, puis dis en une phrase ce que tu as fait. Ne supprime que ce qui est demandé.\n"+
+"- Ce que les outils ne font pas (installer, ranger les notes, changer le code) : à demander à Claude Code dans le dossier mon-cerveau.";
+function saveConfig(patch){
+  const next = Object.assign({}, CONFIG, patch);
+  return writeAt("config/page", () => db.doc("config/page").set(JSON.parse(JSON.stringify(next))));
+}
+const slug = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
+const projetOu = id => { const p = S.projets.get(String(id||"")); if (!p) throw new Error("projet inconnu"); return p; };
+const str = {type:"string"};
 const TOOLS = [
+  {name:"changer_theme", description:"Change la couleur principale de la page et le mode clair ou sombre.", inputSchema:{type:"object", properties:{couleur:{type:"string", description:"couleur au format #rrggbb"}, clair:{type:"boolean"}}, required:["couleur"]},
+   execute: async (i) => { if (!/^#[0-9a-f]{6}$/i.test(i.couleur||"")) throw new Error("couleur au format #rrggbb"); await saveConfig({theme:{accent:i.couleur, clair: typeof i.clair === "boolean" ? i.clair : !!(CONFIG.theme||{}).clair}}); return "ok"; }},
+  {name:"ajouter_habitude", description:"Ajoute une habitude quotidienne.", inputSchema:{type:"object", properties:{texte:str, projet:str}, required:["texte"]},
+   execute: async (i) => { const t = String(i.texte||"").trim(); if (!t) throw new Error("texte vide"); await addHabit(t, String(i.projet||"")); return "ok"; }},
+  {name:"retirer_habitude", description:"Retire une habitude (id ou extrait de son texte). Seulement si demandé.", inputSchema:{type:"object", properties:{habitude:str}, required:["habitude"]},
+   execute: async (i) => { const q = String(i.habitude||"").toLowerCase(); const x = S.habits.find(y => y.id === i.habitude) || (q && S.habits.find(y => y.texte.toLowerCase().includes(q))); if (!x) throw new Error("habitude introuvable"); await removeHabit(x.id); return x.texte; }},
+  {name:"creer_projet", description:"Crée un nouveau projet avec sa page.", inputSchema:{type:"object", properties:{nom:str, nomCourt:str, objectif:str, prochaineAction:str}, required:["nom"]},
+   execute: async (i) => { const id = slug(i.nomCourt || i.nom); if (!id || RESERVES.includes(id) || PROJ_IDS.includes(id)) throw new Error("nom déjà pris ou invalide");
+     const court = String(i.nomCourt || i.nom).slice(0,30);
+     await writeAt("projets/"+id, () => db.doc("projets/"+id).set({nom:String(i.nom).slice(0,80), nomCourt:court, statut:"vert", ordre:PROJ_IDS.length+1, objectif:String(i.objectif||""), prochaineAction:String(i.prochaineAction||""), taches:[], echeances:[], suivi:[], kpis:[], notes:"", maj:todayISO()}));
+     await saveConfig({pages:(CONFIG.pages||[]).concat([{id, label:court, short:court, mots:[court.toLowerCase()]}])}); return "projet créé, id "+id; }},
+  {name:"modifier_projet", description:"Change l'objectif, la prochaine action, le statut (vert, orange, rouge) ou les notes d'un projet.", inputSchema:{type:"object", properties:{projet:str, objectif:str, prochaineAction:str, statut:str, notes:str}, required:["projet"]},
+   execute: async (i) => { projetOu(i.projet); const patch = {maj:todayISO()}; for (const k of ["objectif","prochaineAction","notes"]) if (typeof i[k] === "string") patch[k] = i[k].slice(0,1000); if (["vert","orange","rouge"].includes(i.statut)) patch.statut = i.statut; await writeDoc(i.projet, patch); return "ok"; }},
+  {name:"ajouter_chiffre", description:"Ajoute un point daté à une courbe de suivi d'un projet (poids soulevé, moyenne, abonnés…). Crée la courbe si elle n'existe pas. Seulement avec un chiffre donné par la personne.", inputSchema:{type:"object", properties:{projet:str, courbe:str, valeur:{type:"number"}, unite:str, cible:{type:"number"}, date:str}, required:["projet","courbe","valeur"]},
+   execute: async (i) => { const p = projetOu(i.projet); const v = Number(i.valeur); if (!isFinite(v)) throw new Error("valeur invalide"); const d = /^\d{4}-\d{2}-\d{2}$/.test(i.date||"") ? i.date : todayISO();
+     const suivi = JSON.parse(JSON.stringify(p.suivi || [])); const label = String(i.courbe).slice(0,60);
+     let m = suivi.find(x => x.label.toLowerCase() === label.toLowerCase()); if (!m){ m = {label, unite:String(i.unite||""), points:[]}; if (isFinite(i.cible)) m.cible = i.cible; suivi.push(m); }
+     m.points = (m.points||[]).filter(x => x.d !== d).concat([{d, v}]); await writeDoc(i.projet, {suivi, maj:todayISO()}); return "ok"; }},
+  {name:"ajouter_echeance", description:"Ajoute une date importante (contrôle, rendez-vous) à un projet.", inputSchema:{type:"object", properties:{projet:str, texte:str, date:str, heure:str}, required:["projet","texte","date"]},
+   execute: async (i) => { const p = projetOu(i.projet); if (!/^\d{4}-\d{2}-\d{2}$/.test(i.date||"")) throw new Error("date au format AAAA-MM-JJ"); const e = {date:i.date, texte:String(i.texte).slice(0,200)}; if (i.heure) e.heure = String(i.heure).slice(0,5); await writeDoc(i.projet, {echeances:(p.echeances||[]).concat([e])}); return "ok"; }},
+  {name:"lire_agenda", description:"Lit les événements de son agenda Google entre deux dates (AAAA-MM-JJ, fin incluse, 120 jours maximum). Retourne une liste 'date heure · titre'.",
+   inputSchema:{type:"object", properties:{debut:{type:"string", description:"Date de début AAAA-MM-JJ"}, fin:{type:"string", description:"Date de fin AAAA-MM-JJ"}}, required:["debut","fin"]},
+   execute: async (inp) => {
+     if (!mcp) throw new Error("agenda non connecté dans cette vue");
+     const re = /^\d{4}-\d{2}-\d{2}$/, a = String(inp.debut||""), b = String(inp.fin||"");
+     if (!re.test(a) || !re.test(b)) throw new Error("dates au format AAAA-MM-JJ");
+     const fin = b > addDays(a, 120) ? addDays(a, 120) : b;
+     const r = await mcp.callTool("Google Calendar","list_events", {startTime:a+"T00:00:00", endTime:addDays(fin,1)+"T00:00:00", orderBy:"startTime", pageSize:250});
+     const evs = parseCal(r && r.payload);
+     return evs.length ? evs.map(e => e.date+(e.time ? " "+e.time : "")+" · "+e.title).join("\n").slice(0,6000) : "aucun événement";
+   }},
   {name:"ajouter_tache", description:"Ajoute une tâche non faite à un projet, avec une date prévue facultative (AAAA-MM-JJ). Retourne 'ok'.",
    inputSchema:{type:"object", properties:{projet:{type:"string", enum:PROJ_IDS}, texte:{type:"string", description:"La tâche, courte, à l'infinitif"}, date:{type:"string", description:"Date prévue AAAA-MM-JJ, facultative"}}, required:["projet","texte"]},
    execute: async (inp) => { const tx = String(inp.texte||"").trim(); if (!tx) throw new Error("texte vide"); await addTask(String(inp.projet||""), tx, inp.date ? String(inp.date) : ""); return "ok"; }},
@@ -678,24 +1287,45 @@ const TOOLS = [
      if (!p) throw new Error("projet inconnu");
      const t = (p.taches||[]).find(x => x.id === inp.tache) || (p.taches||[]).find(x => x.texte.toLowerCase().includes(q));
      if (!t) throw new Error("tâche introuvable");
-     await setTask(pid, t.id, true); return t.texte; }}
+     await setTask(pid, t.id, true); return t.texte; }},
+  {name:"cocher_habitude", description:"Coche comme faite aujourd'hui une habitude quotidienne, retrouvée par son id ou un extrait de son texte. Retourne son texte.",
+   inputSchema:{type:"object", properties:{habitude:{type:"string", description:"id de l'habitude ou extrait de son texte"}}, required:["habitude"]},
+   execute: async (inp) => {
+     const q = String(inp.habitude||"").toLowerCase();
+     const x = S.habits.find(y => y.id === inp.habitude) || S.habits.find(y => y.texte.toLowerCase().includes(q));
+     if (!x) throw new Error("habitude introuvable");
+     await toggleHabit(x.id, true); render(); return x.texte; }}
 ];
-async function send(){
-  const text = (inputEl.value||"").trim();
-  if (!text || busy || !sample) return;
-  inputEl.value = ""; inputEl.style.height = "auto";
-  turns.push({role:"user", content:text}); saveTurns(); paintMsgs();
+async function send(spoken){
+  const voice = typeof spoken === "string";
+  const img = pendingImg;
+  let text = (voice ? spoken : (inputEl.value||"")).trim();
+  if (!text && img) text = "Regarde cette photo et dis-moi ce que tu vois.";
+  if (!text || busy || !sample){ if (voice) setVoice("idle"); return; }
+  pendingImg = null; paintPhoto();
+  if (!voice && voiceReplies && ttsApi) primeReading();
+  if (!voice){ inputEl.value = ""; inputEl.style.height = "auto"; }
+  speechPos = 0;
+  if (voice) setVoice("thinking");
+  turns.push({role:"user", content:text+(img ? " [photo jointe]" : "")}); saveTurns(); paintMsgs();
   const b = bubble("assistant","Alfred réfléchit","thinking"); msgsEl.append(b); msgsEl.scrollTop = msgsEl.scrollHeight;
   busy = true; refreshChat();
   ctl = new AbortController();
-  const input = [{role:"user", content:RULES+contextBlock()}].concat(turns.slice(-20));
-  const opts = {signal:ctl.signal, onText:({text}) => { b.classList.remove("thinking"); b.textContent = text; msgsEl.scrollTop = msgsEl.scrollHeight; }};
-  if (toolsOk && S.canWrite) opts.tools = TOOLS; else opts.cache = false;
+  const input = [{role:"user", content:rules()+contextBlock()}].concat(turns.slice(-20).map(t => ({...t})));
+  if (voice) input[input.length-1].content = "[voix] "+text;
+  const speakIt = voice || (voiceReplies && !!ttsApi);
+  const opts = {signal:ctl.signal, onText:({text}) => { b.classList.remove("thinking"); b.textContent = text; msgsEl.scrollTop = msgsEl.scrollHeight; if (speakIt) feedSpeech(text, false); }};
+  if (toolsOk){ let l = (S.canWrite ? TOOLS : TOOLS.filter(t => t.name === "lire_agenda")).filter(t => mcp || t.name !== "lire_agenda"); const ordre = ["ajouter_tache","cocher_tache","cocher_habitude","ajouter_habitude","changer_theme","creer_projet","modifier_projet","ajouter_chiffre","ajouter_echeance","lire_agenda","retirer_habitude"]; l.sort((a,b) => ordre.indexOf(a.name) - ordre.indexOf(b.name)); opts.tools = l.slice(0, toolsMax); } else opts.cache = false;
+  if (img && imagesOk) opts.images = [img];
+  if (voice) opts.modelTier = "quick";
   try {
     const r = await sample(input, opts);
     turns.push({role:"assistant", content:r.text+(r.truncated ? "\n\n(Réponse coupée : demande-moi moins à la fois.)" : "")});
+    if (speakIt) feedSpeech(r.text, true);
+    if (!convo && (!ttsApi || !voiceReplies || speechPos === 0)) setVoice("idle");
   } catch(e){
     const c = e && e.code;
+    if (voice && voiceState === "thinking") setVoice(convo ? "listening" : "idle");
     if (e && e.text) turns.push({role:"assistant", content:e.text});
     if (c === "cancelled"){}
     else if (["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c)){ sampleState = "off"; toast("Alfred ne peut pas répondre dans cette vue."); }
@@ -703,15 +1333,513 @@ async function send(){
     else if (c === "session_expired") toast("Reconnecte-toi à Claude pour continuer.");
     else if (c === "refused") toast("Alfred n'a pas pu répondre à ce message. Reformule-le.");
     else if (c === "prompt_too_large") toast("Conversation trop longue : lance une nouvelle conversation.");
+    else if (c === "image_rejected" || c === "images_unavailable") toast("La photo n'a pas pu être envoyée. Essaie une autre photo (JPEG ou PNG).");
     else toast("La réponse a été coupée. Renvoie ton message.");
-  } finally { busy = false; ctl = null; saveTurns(); paintMsgs(); refreshChat(); }
+  } finally { busy = false; ctl = null; if (primed) releasePrimed(false); saveTurns(); paintMsgs(); refreshChat(); if (convo && utterPending === 0 && voiceState !== "listening") resumeListening(); }
+}
+
+/* ---------- Brief du matin ---------- */
+let briefDoc, briefBusy = false, briefTried = false;   // briefDoc : undefined = pas encore lu, null = absent
+function briefHidden(){ try { return localStorage.getItem("alfred-brief-hidden") === todayISO(); } catch(e){ return false; } }
+function briefCard(){
+  if (briefHidden()) return null;
+  if (briefDoc && briefDoc.text){
+    return h("section",{class:"card brief", "aria-label":"Brief du jour"},
+      h("span",{class:"mk", "aria-hidden":"true", text:"A"}),
+      h("div",{style:"min-width:0"}, h("div",{class:"bt", text:"Brief du jour"}), h("p",{text:briefDoc.text})),
+      h("button",{class:"x", type:"button", title:"Masquer pour aujourd'hui", "aria-label":"Masquer le brief pour aujourd'hui", text:"×",
+        onclick:() => { try { localStorage.setItem("alfred-brief-hidden", todayISO()); } catch(e){} render(); }}));
+  }
+  if (briefBusy) return h("section",{class:"card brief"}, h("span",{class:"mk", "aria-hidden":"true", text:"A"}),
+    h("div",null, h("div",{class:"bt", text:"Brief du jour"}), h("p",{class:"small", text:"Alfred prépare ton brief…"})), h("span"));
+  return null;
+}
+async function maybeBrief(){
+  if (briefDoc !== null || briefBusy || briefTried || !sample || sampleState !== "ok" || S.dbState !== "ok" || !S.canWrite || !S.projets.size) return;
+  briefTried = true; briefBusy = true; render();
+  const day = todayISO();
+  try {
+    const prompt = rules()+contextBlock()+"\n\nÉcris le brief du matin pour aujourd'hui : 3 lignes courtes au maximum, au tutoiement, chacune commençant par un mot-clé suivi de deux-points :\n"+
+      "Priorité : la chose la plus importante à faire aujourd'hui.\nÀ venir : le prochain contrôle, DS ou rendez-vous important (avec le jour).\nHabitude : l'habitude à ne pas lâcher, avec sa série si elle compte.\n"+
+      "Seulement à partir des données ci-dessus, rien d'inventé. Pas de titre, pas d'emoji, rien d'autre que ces 3 lignes.";
+    const r = await sample(prompt, {modelTier:"quick", cache:false});
+    const text = String(r.text||"").trim().slice(0,600);
+    if (text) await db.doc("briefs/"+day).set({date:day, at:new Date().toISOString(), text});
+  } catch(e){ /* refus ou indisponible : pas de brief aujourd'hui */ }
+  briefBusy = false; render();
+}
+
+/* ---------- Hologramme Alfred (accueil en petit, #vue3d en plein écran) ---------- */
+const HOLO = {mini:null, full:null};
+function glowTex(T, a, b){
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"), gr = g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0, a); gr.addColorStop(0.4, b); gr.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = gr; g.fillRect(0,0,128,128);
+  return new T.CanvasTexture(c);
+}
+function makeHolo(full){
+  const T = window.THREE;
+  const H = {full, ok:false, sig:"", nodes:[], picks:[], items:[], focus:null};
+  const wrap = h("div",{class:(full ? "v3" : "sys3d")+" holo", role:"img",
+    "aria-label": full ? "Hologramme Alfred en plein écran : fais-le tourner, touche un projet, une habitude ou une date." : "Hologramme Alfred : fais-le tourner et touche un projet pour l'ouvrir."});
+  H.el = wrap;
+  H.labelLayer = h("div",{class:"s3labels"});
+  let renderer = null;
+  if (T){ try { renderer = new T.WebGLRenderer({antialias:true, alpha:true}); } catch(e){ renderer = null; } }
+  if (full){
+    H.panel = h("div",{class:"v3-panel", hidden:true});
+    wrap.append(H.labelLayer,
+      h("div",{class:"v3-top"}, h("a",{class:"btn sm", href:"#accueil", text:"← Accueil"}), h("div",{class:"v3-title"}, h("b",{text:"Alfred"}), " · hologramme")),
+      h("div",{class:"v3-hint", text:"Fais glisser pour tourner l'hologramme · molette ou pincement pour zoomer · touche un projet, une habitude ou une date"}),
+      H.panel);
+  } else wrap.append(H.labelLayer, h("a",{class:"btn sm s3open", href:"#vue3d", text:"Mode holographique ↗"}));
+  if (!renderer){
+    if (full) wrap.append(h("div",{class:"empty", style:"padding-top:140px"}, h("b",{text:"La 3D n'est pas disponible ici"}), "Ce navigateur ne permet pas la 3D, ou la bibliothèque 3D n'a pas chargé."));
+    else wrap.classList.add("off");
+    return H;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  wrap.prepend(renderer.domElement);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(full ? 45 : 36, 1, 0.1, 200);
+  const RED = 0xff4a55, ADD = T.AdditiveBlending;
+  scene.add(new T.AmbientLight(0xffffff, 0.6));
+  // matériau holographique : bords lumineux (fresnel), bande de balayage qui monte, fines lignes de trame
+  const U = {t:{value:0}, glitch:{value:0}};
+  const holoMat = (col, power, base, scan, op) => new T.ShaderMaterial({
+    uniforms:{t:U.t, g:U.glitch, c:{value:new T.Color(col)}, p:{value:power}, b:{value:base}, s:{value:scan ? 1 : 0}, o:{value:op}},
+    vertexShader:"varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vY = wp.y; vN = normalize(normalMatrix*normal); vec4 mv = viewMatrix*wp; vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }",
+    fragmentShader:"uniform float t; uniform float g; uniform vec3 c; uniform float p; uniform float b; uniform float s; uniform float o; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), p); float y = fract(vY*0.16 - t*0.22); float band = s*(1.0 - smoothstep(0.0, 0.05, abs(y - 0.5))); float lines = s*0.35*step(0.55, fract(vY*16.0 - t*1.6)); float a = (b + f*(0.75 + lines) + band*0.8)*o*(1.0 - g*0.55); gl_FragColor = vec4(c*(0.55 + f*1.3 + band*1.2), clamp(a, 0.0, 1.0)); }",
+    transparent:true, blending:ADD, depthWrite:false, side:T.DoubleSide});
+  // sol de l'atelier : grille polaire qui se perd dans le noir
+  const floor = new T.PolarGridHelper(full ? 12 : 7, 24, full ? 12 : 7, 96, 0x8a1d26, 0x3a0d12);
+  floor.position.y = -2.72; floor.material.transparent = true; floor.material.opacity = full ? 0.55 : 0.4; floor.material.depthWrite = false; scene.add(floor);
+  // projecteur au sol
+  const base = new T.Group(); base.position.y = -2.7; scene.add(base);
+  const disc = new T.Mesh(new T.CircleGeometry(1.6, 64), new T.MeshBasicMaterial({map:glowTex(T,"rgba(255,90,100,0.9)","rgba(190,25,40,0.35)"), transparent:true, blending:ADD, depthWrite:false}));
+  disc.rotation.x = -Math.PI/2; base.add(disc);
+  const bring = new T.Mesh(new T.RingGeometry(1.32, 1.4, 96), new T.MeshBasicMaterial({color:RED, transparent:true, opacity:0.7, blending:ADD, side:T.DoubleSide, depthWrite:false}));
+  bring.rotation.x = -Math.PI/2; base.add(bring);
+  const seg = new T.Group(); seg.rotation.x = -Math.PI/2; base.add(seg);
+  for (let i = 0; i < 6; i++) seg.add(new T.Mesh(new T.RingGeometry(1.5, 1.58, 24, 1, i*Math.PI/3, Math.PI/4.5), new T.MeshBasicMaterial({color:0xff7a84, transparent:true, opacity:0.55, blending:ADD, side:T.DoubleSide, depthWrite:false})));
+  // faisceau : très lumineux au pied, il s'efface en montant
+  const beamMat = new T.ShaderMaterial({uniforms:{t:U.t, c:{value:new T.Color(RED)}},
+    vertexShader:"varying vec2 vU; varying vec3 vN; varying vec3 vV; void main(){ vU = uv; vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }",
+    fragmentShader:"uniform float t; uniform vec3 c; varying vec2 vU; varying vec3 vN; varying vec3 vV; void main(){ float side = 1.0 - abs(dot(normalize(vN), normalize(vV))); float fade = pow(1.0 - vU.y, 1.6); float flick = 0.9 + 0.1*sin(t*13.0 + vU.x*40.0); gl_FragColor = vec4(c*1.2, (0.05 + side*0.22)*fade*flick); }",
+    transparent:true, blending:ADD, depthWrite:false, side:T.DoubleSide});
+  const cone = new T.Mesh(new T.CylinderGeometry(2.5, 1.3, 3.2, 64, 1, true), beamMat);
+  cone.position.y = 1.6; base.add(cone);
+  // poussière lumineuse qui monte dans le faisceau
+  const DUST = full ? 320 : 160, dg = new T.BufferGeometry(), dp = new Float32Array(DUST*3), dsp = new Float32Array(DUST);
+  for (let i = 0; i < DUST; i++){ const a = Math.random()*Math.PI*2, rr = Math.sqrt(Math.random())*1.4; dp[i*3] = Math.cos(a)*rr; dp[i*3+1] = Math.random()*3.2; dp[i*3+2] = Math.sin(a)*rr; dsp[i] = 0.25 + Math.random()*0.6; }
+  dg.setAttribute("position", new T.BufferAttribute(dp, 3));
+  const dust = new T.Points(dg, new T.PointsMaterial({map:glowTex(T,"rgba(255,200,205,1)","rgba(255,80,90,0.4)"), color:0xffb0b6, size:0.07, transparent:true, opacity:0.75, blending:ADD, depthWrite:false}));
+  base.add(dust);
+  // anneaux de données (interface) autour de l'hologramme, ils tournent chacun à leur vitesse
+  const hud = new T.Group(); hud.position.y = -0.1; scene.add(hud);
+  const hudRings = [[2.45, 2.5, 5, 0.5, 0.35], [2.7, 2.74, 9, 0.3, -0.22], [2.9, 2.96, 3, 0.9, 0.12]].map(([a, b, n, len, sp], k) => {
+    const g = new T.Group(); g.rotation.x = Math.PI/2 + (k - 1)*0.18; g.userData.sp = sp;
+    for (let i = 0; i < n; i++) g.add(new T.Mesh(new T.RingGeometry(a, b, 48, 1, i*Math.PI*2/n, (Math.PI*2/n)*len), new T.MeshBasicMaterial({color:k === 1 ? 0xffd0d4 : RED, transparent:true, opacity:k === 1 ? 0.35 : 0.5, blending:ADD, side:T.DoubleSide, depthWrite:false})));
+    hud.add(g); return g;
+  });
+  // l'hologramme lui-même (c'est lui qui tourne)
+  const holo = new T.Group(); holo.rotation.order = "YXZ"; scene.add(holo);
+  holo.add(new T.LineSegments(new T.WireframeGeometry(new T.IcosahedronGeometry(2, 2)), new T.LineBasicMaterial({color:RED, transparent:true, opacity:0.12, blending:ADD, depthWrite:false})));
+  holo.add(new T.Mesh(new T.SphereGeometry(2.02, 64, 48), holoMat(RED, 2.6, 0.0, true, 0.5)));
+  holo.add(new T.Mesh(new T.SphereGeometry(0.62, 32, 24), holoMat(0xff8a92, 1.8, 0.02, false, 0.9)));
+  [0, 1.05, -1.05].forEach(t => { const r = new T.Mesh(new T.TorusGeometry(2.06, 0.006, 6, 180), new T.MeshBasicMaterial({color:0xffb3b8, transparent:true, opacity:0.32, blending:ADD, depthWrite:false})); r.rotation.x = Math.PI/2 + t; r.rotation.y = t*0.6; holo.add(r); });
+  const pg = new T.BufferGeometry(), pp = [];
+  for (let i = 0; i < 520; i++){ const a = Math.random()*Math.PI*2, b = Math.acos(2*Math.random() - 1), r = 1.9 + Math.random()*0.12; pp.push(r*Math.sin(b)*Math.cos(a), r*Math.cos(b), r*Math.sin(b)*Math.sin(a)); }
+  pg.setAttribute("position", new T.Float32BufferAttribute(pp, 3));
+  holo.add(new T.Points(pg, new T.PointsMaterial({color:0xff8a90, size:0.028, transparent:true, opacity:0.7, blending:ADD, depthWrite:false})));
+  const core = new T.Mesh(new T.SphereGeometry(0.36, 32, 32), new T.MeshBasicMaterial({color:0xff5864, transparent:true, opacity:0.95}));
+  core.userData = {kind:"core"}; holo.add(core);
+  const halo = new T.Sprite(new T.SpriteMaterial({map:glowTex(T,"rgba(255,110,120,0.9)","rgba(200,30,45,0.3)"), blending:ADD, depthWrite:false, transparent:true}));
+  halo.scale.set(1.9, 1.9, 1); holo.add(halo);
+  if (full){
+    const sg = new T.BufferGeometry(), sp = [];
+    for (let i = 0; i < 700; i++){ const r = 50 + Math.random()*50, a = Math.random()*Math.PI*2, b = Math.acos(2*Math.random() - 1); sp.push(r*Math.sin(b)*Math.cos(a), r*Math.cos(b), r*Math.sin(b)*Math.sin(a)); }
+    sg.setAttribute("position", new T.Float32BufferAttribute(sp, 3));
+    scene.add(new T.Points(sg, new T.PointsMaterial({color:0xffe8e6, size:0.2, transparent:true, opacity:0.4})));
+  }
+  H.dyn = new T.Group(); holo.add(H.dyn);
+  Object.assign(H, {T, renderer, scene, cam, core, holo, ok:true});
+  if (full){ const cl = h("div",{class:"s3label core", text:"Alfred"}); H.labelLayer.append(cl); H.coreLabel = cl; }
+  holoUpdate(H);
+
+  // rotation à la main, avec inertie
+  const R = {yaw:0.5, pitch:0.15, vy:0, vp:0, gy:null, gp:null, z:full ? 9.5 : 8.4, gz:full ? 9.5 : 8.4, idle:0};
+  H.R = R;
+  const el = renderer.domElement, ptrs = new Map(); let moved = 0, pinch = 0;
+  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); moved = 0; R.idle = 0; R.gy = null; if (ptrs.size === 2){ const [a,b] = [...ptrs.values()]; pinch = Math.hypot(a.x-b.x, a.y-b.y); } });
+  el.addEventListener("pointermove", e => {
+    const p = ptrs.get(e.pointerId);
+    if (!p){ el.style.cursor = holoPick(H, e) ? "pointer" : "grab"; return; }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy); R.idle = 0;
+    if (ptrs.size === 1){ R.vy = dx*0.008; R.vp = dy*0.006; R.yaw += R.vy; R.pitch = Math.max(-0.9, Math.min(0.9, R.pitch + R.vp)); }
+    else if (full && ptrs.size === 2){ const [a,b] = [...ptrs.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y); if (pinch) R.gz = Math.max(4.5, Math.min(16, R.gz*pinch/d)); pinch = d; }
+  });
+  el.addEventListener("pointerup", e => {
+    const single = ptrs.size === 1; ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0;
+    if (!single || moved >= 8) return;
+    const d = holoPick(H, e);
+    if (!full){ if (d && d.kind === "projet") location.hash = d.pid; return; }
+    if (!d){ H.focus = null; H.panel.hidden = true; return; }
+    holoSelect(H, d);
+  });
+  el.addEventListener("pointercancel", e => ptrs.delete(e.pointerId));
+  if (full) el.addEventListener("wheel", e => { e.preventDefault(); R.idle = 0; R.gz = Math.max(4.5, Math.min(16, R.gz*(1 + e.deltaY*0.001))); }, {passive:false});
+  const resize = () => { const w = wrap.clientWidth, hh = wrap.clientHeight; if (!w || !hh) return; renderer.setSize(w, hh, false); cam.aspect = w/hh; cam.updateProjectionMatrix(); };
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap); else window.addEventListener("resize", resize);
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const v = new T.Vector3(), camDir = new T.Vector3();
+  let last = performance.now(), t0 = 0, glitchT = 0, spin = 0;
+  const par = {x:0, y:0, tx:0, ty:0};
+  if (!reduce) window.addEventListener("pointermove", e => { if (!wrap.isConnected) return; par.tx = (e.clientX/window.innerWidth - 0.5); par.ty = -(e.clientY/window.innerHeight - 0.5); }, {passive:true});
+  const loop = now => {
+    const dt = Math.min(0.05, (now - last)/1000); last = now;
+    if (!document.hidden && wrap.isConnected){
+      if (!reduce) t0 += dt;
+      R.idle += dt;
+      if (!ptrs.size){
+        if (R.gy !== null){ R.yaw += (R.gy - R.yaw)*0.08; R.pitch += (R.gp - R.pitch)*0.08; }
+        else { R.yaw += R.vy; R.pitch = Math.max(-0.9, Math.min(0.9, R.pitch + R.vp)); R.vy *= 0.93; R.vp *= 0.93; if (!reduce && R.idle > 2.5) R.yaw += dt*0.15; }
+      }
+      holo.rotation.y = R.yaw; holo.rotation.x = R.pitch;
+      // l'orbe vit avec la voix : il gonfle sur chaque mot de Alfred, frémit quand tu parles, les anneaux s'emballent quand il réfléchit
+      const vs = voiceState;
+      const tgt = vs === "speaking" ? 0.3 + 0.35*Math.abs(Math.sin(t0*8.3)*Math.sin(t0*2.9)) : vs === "listening" ? 0.1 : vs === "thinking" ? 0.18 + 0.08*Math.sin(t0*6) : 0;
+      VOICE.level = Math.max(0, VOICE.level - dt*1.8);
+      const lv = reduce ? 0 : Math.max(VOICE.level, tgt);
+      core.scale.setScalar(1 + lv*0.5);
+      halo.scale.set(1.9*(1 + lv*0.9), 1.9*(1 + lv*0.9), 1);
+      halo.material.opacity = reduce ? 1 : Math.min(1, 0.8 + Math.sin(t0*2.3)*0.1 + lv*0.4);
+      spin += dt*(vs === "thinking" ? 4 : vs === "speaking" ? 1.8 : 1);
+      bring.rotation.z = t0*0.4; seg.rotation.z = -t0*0.25;
+      U.t.value = t0;
+      for (const g of hudRings) g.rotation.z = (reduce ? 0 : spin)*g.userData.sp;
+      if (!reduce){
+        for (let i = 0; i < DUST; i++){ dp[i*3+1] += dt*dsp[i]; if (dp[i*3+1] > 3.2){ dp[i*3+1] = 0; } }
+        dg.attributes.position.needsUpdate = true;
+        // petit parasite de temps en temps, comme un vrai projecteur
+        if (glitchT > 0){ glitchT -= dt; U.glitch.value = Math.random(); holo.position.x = (Math.random() - 0.5)*0.06; }
+        else { U.glitch.value = 0; holo.position.x = 0; if (Math.random() < dt*0.12) glitchT = 0.12; }
+      }
+      R.z += (R.gz - R.z)*0.1;
+      // la caméra suit doucement la souris : effet de profondeur
+      par.x += (par.tx - par.x)*0.05; par.y += (par.ty - par.y)*0.05;
+      cam.position.set(par.x*0.9, 0.55 + par.y*0.5, R.z); cam.lookAt(0, -0.15, 0);
+      renderer.render(scene, cam);
+      const w = wrap.clientWidth, hh = wrap.clientHeight;
+      cam.getWorldDirection(camDir);
+      const place = (obj, lab, faceTest) => {
+        obj.getWorldPosition(v);
+        const front = !faceTest || v.dot(camDir) < 0.25;
+        v.project(cam);
+        const vis = front && v.z < 1; lab.style.display = vis ? "" : "none";
+        if (vis){ lab.style.left = ((v.x + 1)/2*w)+"px"; lab.style.top = ((1 - v.y)/2*hh)+"px"; }
+      };
+      if (H.coreLabel) place(core, H.coreLabel, false);
+      for (const it of H.items) if (it.label) place(it.obj, it.label, true);
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  return H;
+}
+function holoPick(H, e){
+  if (!H.ok) return null;
+  const T = H.T, r = H.renderer.domElement.getBoundingClientRect();
+  const ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2(((e.clientX - r.left)/r.width)*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1), H.cam);
+  const hit = ray.intersectObjects(H.picks.concat(H.full ? [H.core] : []), false)[0];
+  return hit ? hit.object.userData : null;
+}
+function holoFace(H, local){
+  // tourne l'hologramme pour amener ce point face à toi
+  const th = Math.max(-0.9, Math.min(0.9, Math.atan2(local.y, Math.hypot(local.x, local.z))));
+  const zp = local.y*Math.sin(th) + local.z*Math.cos(th);
+  let ph = Math.atan2(-local.x, Math.abs(zp) < 1e-6 ? 1e-6 : zp);
+  ph += Math.PI*2*Math.round((H.R.yaw - ph)/(Math.PI*2));
+  H.R.gy = ph; H.R.gp = th; H.R.vy = H.R.vp = 0;
+}
+function holoSelect(H, d){
+  const P = H.panel; P.hidden = false;
+  const closeBtn = h("button",{class:"x", type:"button", "aria-label":"Fermer", text:"×", onclick:() => { H.focus = null; P.hidden = true; H.R.gy = null; }});
+  if (d.kind === "projet"){
+    const p = S.projets.get(d.pid); if (!p) return;
+    const n = H.nodes.find(x => x.pid === d.pid); if (n) holoFace(H, n.local);
+    const open = (p.taches||[]).filter(t => !t.fait).sort(taskSort);
+    P.replaceChildren(
+      h("div",{class:"row"}, h("span",{class:"pill"}, h("span",{class:"sdot "+(p.statut||"")}), STATUT[p.statut] || "Projet"), closeBtn),
+      h("h3",{text:p.nom || d.pid}),
+      p.prochaineAction ? h("p",{text:"→ "+p.prochaineAction}) : null,
+      open.length ? h("ul",{class:"tasks"}, open.slice(0,8).map(t => taskItem(d.pid, t, false))) : h("p",{text:"Aucune tâche ouverte."}),
+      h("div",{class:"row-actions"}, h("a",{class:"btn sm", href:"#"+d.pid, text:"Ouvrir la page du projet"})));
+  } else if (d.kind === "habit"){
+    const x = S.habits.find(y => y.id === d.hid); if (!x) return;
+    const on = !doneOn(todayISO(), x.id);
+    toggleHabit(x.id, on).catch(()=>{});
+    H.sig = ""; holoUpdate(H);
+    P.replaceChildren(h("div",{class:"row"}, h("b",{text:on ? "Habitude cochée" : "Habitude décochée"}), closeBtn), h("p",{text:x.texte+(on ? " · série de "+streak(x.id)+" j" : "")}));
+  } else if (d.kind === "event"){
+    const e = d.ev;
+    P.replaceChildren(h("div",{class:"row"}, h("span",{class:"pill", text:e.kind}), closeBtn),
+      h("h3",{text:e.title}), h("p",{text:fmtDay(e.date,{weekday:"long",month:"long"})+(e.time ? " à "+e.time : "")+" · "+cdText(daysUntil(e.date))+(e.pid ? " · "+pname(e.pid) : "")}));
+  } else {
+    const day = todayISO(), open = sorted().reduce((n,p) => n + (p.taches||[]).filter(t => !t.fait).length, 0);
+    const nx = allEvents(null).find(e => e.date >= day);
+    H.R.gy = null;
+    P.replaceChildren(h("div",{class:"row"}, h("b",{text:"Alfred"}), closeBtn),
+      h("p",{text:"Habitudes : "+S.habits.filter(x => doneOn(day, x.id)).length+" / "+S.habits.length+" aujourd'hui\nTâches ouvertes : "+open+(nx ? "\nProchain : "+nx.title+" ("+cdText(daysUntil(nx.date))+")" : "")}));
+  }
+}
+function holoUpdate(H){
+  if (!H.ok) return;
+  const day = todayISO(), list = sorted();
+  const evs = H.full ? allEvents(null).filter(e => e.date >= day && e.date <= addDays(day, 30)) : [];
+  const sig = JSON.stringify([list.map(p => [p.id, p.statut, (p.taches||[]).filter(t => !t.fait).length]), H.full ? S.habits.map(x => [x.id, doneOn(day, x.id)]) : 0, evs.map(e => e.date+e.title)]);
+  if (sig === H.sig) return;
+  H.sig = sig;
+  const T = H.T, css = getComputedStyle(document.documentElement), ADD = T.AdditiveBlending;
+  H.dyn.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material){ if (x.material.map) x.material.map.dispose(); x.material.dispose(); } });
+  H.dyn.children.slice().forEach(ch => H.dyn.remove(ch));
+  for (const it of H.items) if (it.label) it.label.remove();
+  H.items = []; H.picks = []; H.nodes = [];
+  const col = v => new T.Color(css.getPropertyValue(v).trim() || "#c6b3b0");
+  const stat = {vert:"--ok", orange:"--warn", rouge:"--bad"};
+  // projets : des nœuds fixes sur la surface de l'hologramme
+  list.forEach((p, i) => {
+    const lon = i/Math.max(list.length, 1)*Math.PI*2 + 0.4, lat = i % 2 ? 0.38 : -0.22, r = 2.08;
+    const local = new T.Vector3(r*Math.cos(lat)*Math.sin(lon), r*Math.sin(lat), r*Math.cos(lat)*Math.cos(lon));
+    const cc = col("--c-"+p.id);
+    const node = new T.Mesh(new T.OctahedronGeometry(H.full ? 0.15 : 0.17), new T.MeshBasicMaterial({color:cc, transparent:true, opacity:0.95, blending:ADD, depthWrite:false}));
+    node.position.copy(local); H.dyn.add(node);
+    const glow = new T.Sprite(new T.SpriteMaterial({map:glowTex(T, "rgba(255,255,255,0.8)", "rgba(255,120,130,0.25)"), color:cc, blending:ADD, transparent:true, depthWrite:false}));
+    glow.scale.set(0.8, 0.8, 1); glow.position.copy(local); H.dyn.add(glow);
+    const spoke = new T.BufferGeometry().setFromPoints([new T.Vector3(0,0,0), local]);
+    H.dyn.add(new T.Line(spoke, new T.LineBasicMaterial({color:cc, transparent:true, opacity:0.35, blending:ADD, depthWrite:false})));
+    if (stat[p.statut]){ const ring = new T.Mesh(new T.TorusGeometry(0.27, 0.012, 6, 48), new T.MeshBasicMaterial({color:col(stat[p.statut]), transparent:true, opacity:0.9, blending:ADD})); ring.position.copy(local); ring.lookAt(local.clone().multiplyScalar(2)); H.dyn.add(ring); }
+    const hit = new T.Mesh(new T.SphereGeometry(0.38, 10, 10), new T.MeshBasicMaterial({visible:false}));
+    hit.position.copy(local); hit.userData = {kind:"projet", pid:p.id}; H.dyn.add(hit); H.picks.push(hit);
+    const open = (p.taches||[]).filter(t => !t.fait).length;
+    const label = h("div",{class:"s3label holo-l"}, h("i",{class:"sdot "+(p.statut||"")}), p.nomCourt || p.nom || p.id, H.full && open ? h("span",{class:"hl-n", text:" · "+open}) : null);
+    H.labelLayer.append(label);
+    H.items.push({obj:node, label}); H.nodes.push({pid:p.id, local});
+  });
+  if (!H.full) return;
+  // habitudes : un anneau d'arcs autour de l'hologramme, allumés quand c'est fait
+  const n = S.habits.length;
+  S.habits.forEach((x, i) => {
+    const on = doneOn(day, x.id), span = Math.PI*2/Math.max(n, 1), arc = span*0.82, start = i*span;
+    const m = new T.Mesh(new T.TorusGeometry(2.6, on ? 0.035 : 0.014, 6, 40, arc), new T.MeshBasicMaterial({color:on ? 0xff5864 : 0x6a5254, transparent:true, opacity:on ? 0.95 : 0.55, blending:ADD, depthWrite:false}));
+    m.rotation.x = Math.PI/2; m.rotation.z = start; H.dyn.add(m);
+    const mid = start + arc/2;
+    const pick = new T.Mesh(new T.TorusGeometry(2.6, 0.12, 6, 20, arc), new T.MeshBasicMaterial({visible:false}));
+    pick.rotation.x = Math.PI/2; pick.rotation.z = start; pick.userData = {kind:"habit", hid:x.id}; H.dyn.add(pick); H.picks.push(pick);
+    const anchor = new T.Object3D(); anchor.position.set(2.6*Math.cos(mid), 0, 2.6*Math.sin(mid)); H.dyn.add(anchor);
+    const label = h("div",{class:"s3label hb", text:(on ? "✓ " : "")+x.texte.slice(0, 22)+(x.texte.length > 22 ? "…" : "")});
+    H.labelLayer.append(label); H.items.push({obj:anchor, label});
+  });
+  // anneau du temps : les 30 prochains jours
+  const R = 3.35, tilt = new T.Group(); tilt.rotation.x = 0.42; H.dyn.add(tilt);
+  const tr = new T.Mesh(new T.RingGeometry(R - 0.01, R + 0.01, 256), new T.MeshBasicMaterial({color:RED_HEX(), transparent:true, opacity:0.35, side:T.DoubleSide, blending:ADD, depthWrite:false}));
+  tr.rotation.x = -Math.PI/2; tilt.add(tr);
+  const ang = dd => Math.PI/2 - dd/30*Math.PI*2;
+  for (let dd = 0; dd <= 30; dd++){
+    const tick = new T.Mesh(new T.BoxGeometry(0.02, dd % 7 === 0 ? 0.3 : 0.12, 0.02), new T.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:dd % 7 === 0 ? 0.5 : 0.2}));
+    tick.position.set(Math.cos(ang(dd))*R, 0, Math.sin(ang(dd))*R); tilt.add(tick);
+  }
+  const tday = new T.Mesh(new T.SphereGeometry(0.1, 16, 16), new T.MeshBasicMaterial({color:0xff4a55}));
+  tday.position.set(Math.cos(ang(0))*R, 0, Math.sin(ang(0))*R); tilt.add(tday);
+  const tl = h("div",{class:"s3label ev", text:"Aujourd'hui"}); H.labelLayer.append(tl); H.items.push({obj:tday, label:tl});
+  const perDay = {};
+  evs.forEach((e, k) => {
+    const dd = daysUntil(e.date), stack = (perDay[dd] = (perDay[dd] || 0) + 1) - 1;
+    const cc = col("--c-"+(e.pid || "agenda"));
+    const m = new T.Mesh(new T.OctahedronGeometry(e.ds ? 0.13 : 0.09), new T.MeshBasicMaterial({color:cc, transparent:true, opacity:0.95, blending:ADD}));
+    m.position.set(Math.cos(ang(dd))*R, 0.3 + stack*0.3, Math.sin(ang(dd))*R); m.userData = {kind:"event", ev:e}; tilt.add(m); H.picks.push(m);
+    if (k < 6){ const lab = h("div",{class:"s3label ev", text:fmtDay(e.date)+" · "+e.title.slice(0, 28)+(e.title.length > 28 ? "…" : "")}); H.labelLayer.append(lab); H.items.push({obj:m, label:lab}); }
+  });
+}
+function RED_HEX(){ return 0xe8505a; }
+function system3D(){
+  if (!HOLO.mini) HOLO.mini = makeHolo(false);
+  else holoUpdate(HOLO.mini);
+  return HOLO.mini.el;
+}
+/* ---------- Mode Alfred (#vue3d) : l'orbe qui parle au centre, la conversation juste dessous, tes infos de chaque côté ---------- */
+var JV = {el:null, sheet:null, clock:null, stateEl:null};
+const jvPages = () => [{id:"accueil", label:"Aujourd'hui"}, {id:"habitudes", label:"Habitudes"}].concat(PROJ_IDS.map(id => ({id, label:null})));
+function jvLabel(pg){ return pg.label || pname(pg.id); }
+function jvStateText(){
+  return voiceState === "listening" ? "À l'écoute" : voiceState === "thinking" ? "Réflexion" : voiceState === "speaking" ? "Alfred parle"
+    : voiceState === "starting" ? "Ouverture du micro" : (busy ? "Réflexion" : "En veille");
+}
+function paintJvState(){
+  if (!JV.stateEl) return;
+  JV.stateEl.textContent = jvStateText();
+  JV.el.dataset.voice = voiceState;
+}
+function jvClock(){
+  if (JV.clock) JV.clock.textContent = new Date().toLocaleTimeString("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function jvTodo(){
+  const open = [];
+  for (const p of sorted()) for (const t of (p.taches||[])) if (!t.fait) open.push({pid:p.id, t});
+  open.sort((a,b) => taskSort(a.t, b.t));
+  return h("section",{class:"card"},
+    h("div",{class:"card-h"}, h("h2",{text:"À faire"}), h("span",{class:"small", text:open.length ? open.length+" ouvertes" : ""})),
+    h("div",{class:"card-b"}, open.length ? h("ul",{class:"tasks"}, open.map(o => taskItem(o.pid, o.t, true))) : h("p",{class:"notes", text:"Tout est fait."})));
+}
+function jvFull(id){
+  if (id === "accueil") return h("div",{class:"wrap"}, briefCard(), agendaCard(null), sinceCard(), jvTodo());
+  if (id === "habitudes") return renderHabitudes();
+  return renderProjet(id);
+}
+function jvOpen(id){ JV.sheet = id; jvFill(); }
+function jvCard(title, extra, ...kids){
+  return h("section",{class:"jv-card"}, h("div",{class:"jv-card-h"}, h("h3",{text:title}), extra || null), ...kids);
+}
+function jvLeft(){
+  const day = todayISO();
+  JV.clock = h("b",{class:"num jv-clock"}); jvClock();
+  const evs = allEvents(null).filter(e => e.date === day);
+  const tom = allEvents(null).filter(e => e.date === addDays(day, 1)).length;
+  const today = jvCard("Aujourd'hui", h("button",{class:"jv-link", type:"button", text:"Ouvrir", onclick:() => jvOpen("accueil")}),
+    JV.clock, h("div",{class:"jv-sub", text:fmtDay(day,{weekday:"long",month:"long"})}),
+    evs.length ? h("ul",{class:"jv-list"}, evs.slice(0,6).map(e => h("li",{}, h("span",{class:"jv-t num", text:e.time || "—"}), e.pid ? h("i",{class:"pdot p-"+e.pid}) : null, h("span",{text:e.title}))))
+      : h("p",{class:"jv-sub", text:"Rien de prévu aujourd'hui."}),
+    tom ? h("p",{class:"jv-sub", text:"Demain : "+tom+(tom > 1 ? " choses prévues" : " chose prévue")}) : null);
+  const open = [];
+  for (const p of sorted()) for (const t of (p.taches||[])) if (!t.fait) open.push({pid:p.id, t});
+  open.sort((a,b) => taskSort(a.t, b.t));
+  const todo = jvCard("À faire", h("span",{class:"jv-count num", text:String(open.length)}),
+    open.length ? h("ul",{class:"jv-list"}, open.slice(0,7).map(o => {
+      const n = daysUntil(o.t.date);
+      return h("li",{}, h("i",{class:"pdot p-"+o.pid}), h("span",{text:o.t.texte}), o.t.date ? h("span",{class:"cd"+(n != null && n <= 1 ? " hot" : ""), text:cdText(n)}) : null);
+    })) : h("p",{class:"jv-sub", text:"Tout est fait."}),
+    open.length > 7 ? h("button",{class:"jv-link", type:"button", text:"Voir les "+open.length, onclick:() => jvOpen("accueil")}) : null);
+  return [today, todo];
+}
+function jvRight(){
+  const day = todayISO();
+  const done = S.habits.filter(x => doneOn(day, x.id)).length;
+  const hab = jvCard("Habitudes", h("span",{class:"jv-count num", text:done+" / "+S.habits.length}),
+    S.habits.length ? h("ul",{class:"jv-list jv-habits"}, S.habits.map(x => {
+      const id = "jvh-"+x.id, on = doneOn(day, x.id);
+      const cb = h("input",{type:"checkbox", id, checked:on ? true : null, disabled:S.canWrite ? null : true});
+      cb.addEventListener("change", () => { toggleHabit(x.id, cb.checked).catch(()=>{}); render(); });
+      return h("li",{class:on ? "done" : ""}, cb, h("label",{for:id, text:x.texte}));
+    })) : h("p",{class:"jv-sub", text:"Aucune habitude."}));
+  const proj = jvCard("Projets", null, h("div",{class:"jv-projs"}, sorted().map(p => {
+    const m = (p.suivi || [])[0];
+    const pts = m ? (m.points || []).filter(x => typeof x.v === "number").sort((a,b) => String(a.d).localeCompare(String(b.d))) : [];
+    const last = pts[pts.length - 1];
+    return h("button",{class:"jv-proj", type:"button", onclick:() => jvOpen(p.id)},
+      h("span",{class:"jv-proj-h"}, h("span",{class:"sdot "+(p.statut || "")}), h("b",{text:p.nomCourt || p.nom}),
+        last ? h("span",{class:"jv-kpi num", text:fmtNum(last.v)+(m.unite ? " "+m.unite : "")}) : null),
+      p.prochaineAction ? h("span",{class:"jv-next", text:p.prochaineAction}) : null);
+  })));
+  return [hab, proj];
+}
+function jvFill(){
+  if (!JV.el) return;
+  const sb = JV.sheetEl.querySelector(".jv-sheet-b"), keep = sb && JV.sheetShown === JV.sheet ? sb.scrollTop : 0;
+  JV.left.replaceChildren(...jvLeft());
+  JV.right.replaceChildren(...jvRight());
+  JV.chips.replaceChildren(...jvPages().map(pg => h("button",{type:"button", class:"jv-chip"+(JV.sheet === pg.id ? " on" : ""), text:jvLabel(pg), onclick:() => jvOpen(JV.sheet === pg.id ? null : pg.id)})));
+  if (JV.sheet){
+    const pg = jvPages().find(x => x.id === JV.sheet) || {id:JV.sheet};
+    const body = h("div",{class:"jv-sheet-b"}, jvFull(JV.sheet));
+    JV.sheetEl.replaceChildren(h("div",{class:"jv-sheet-h"}, h("h2",{text:jvLabel(pg)}), h("button",{class:"btn sm", type:"button", text:"Fermer ✕", onclick:() => jvOpen(null)})), body);
+    JV.sheetEl.hidden = false;
+    body.scrollTop = keep;
+  } else { JV.sheetEl.hidden = true; JV.sheetEl.replaceChildren(); }
+  JV.sheetShown = JV.sheet;
+}
+function renderVue3D(){
+  if (!JV.el){
+    JV.orb = makeHolo(false);
+    JV.stateEl = h("div",{class:"jv-state", "aria-live":"polite"});
+    JV.left = h("aside",{class:"jv-side", "aria-label":"Ta journée"});
+    JV.right = h("aside",{class:"jv-side", "aria-label":"Habitudes et projets"});
+    JV.chips = h("nav",{class:"jv-chips", "aria-label":"Ouvrir une page"});
+    JV.sheetEl = h("div",{class:"jv-sheet", role:"dialog", "aria-modal":"false", hidden:true});
+    JV.center = h("section",{class:"jv-center", "aria-label":"Conversation avec Alfred"}, h("div",{class:"jv-orb"}, JV.orb.el), JV.stateEl);
+    JV.el = h("div",{class:"jv"},
+      h("div",{class:"jv-top"}, h("a",{class:"btn sm", href:"#accueil", text:"← 2D"}), h("div",{class:"v3-title"}, h("b",{text:"Alfred"})), JV.chips),
+      h("div",{class:"jv-grid"}, JV.left, JV.center, JV.right), JV.sheetEl);
+    setInterval(() => { if (JV.el.isConnected) jvClock(); }, 1000);
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && JV.sheet && current() === "vue3d"){ jvOpen(null); } });
+  } else holoUpdate(JV.orb);
+  JV.center.append(chatPanel());
+  jvFill(); paintJvState();
+  return JV.el;
+}
+
+/* ---------- Courbe des semaines et image à partager (sans aucune info privée) ---------- */
+function weekRate(back){
+  const today = todayISO(), dow = (new Date(today+"T12:00:00Z").getUTCDay()+6)%7, start = addDays(today, -dow - 7*back);
+  let done = 0, total = 0;
+  for (let i = 0; i < 7; i++){ const d = addDays(start, i); if (d > today) break; total += S.habits.length; done += S.habits.filter(x => doneOn(d, x.id)).length; }
+  return {start, pct: total ? Math.round(done/total*100) : 0};
+}
+function weeksCard(){
+  if (!S.habits.length) return null;
+  const w = []; for (let i = 7; i >= 0; i--) w.push(weekRate(i));
+  return h("section",{class:"card"}, h("div",{class:"card-h"}, h("h2",{text:"Ta progression par semaine"}),
+      dl ? h("button",{class:"btn sm", type:"button", text:"Partager mon Alfred", onclick:shareImage}) : h("span",{class:"small", text:"% d'habitudes faites"})),
+    h("div",{class:"card-b"}, h("div",{class:"weeks"}, w.map(x => h("div",{title:"Semaine du "+fmtDay(x.start)}, h("span",{class:"num", text:x.pct+" %"}), h("i",{style:"height:"+Math.max(2,x.pct)+"px"}), h("span",{text:fmtDay(x.start)}))))));
+}
+function shareImage(){
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+  const g = c.getContext("2d"), css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+  g.fillStyle = v("--bg"); g.fillRect(0,0,1080,1920); g.textAlign = "center";
+  const t = (txt, y, size, col) => { g.fillStyle = col; g.font = "700 "+size+"px system-ui, sans-serif"; g.fillText(txt, 540, y); };
+  t("MON ALFRED", 330, 76, v("--fg"));
+  t(S.habits.reduce((m,x) => Math.max(m, streak(x.id)), 0)+" j", 720, 260, v("--red-hi"));
+  t("meilleure série en cours", 820, 52, v("--muted"));
+  t(weekRate(0).pct+" %", 1150, 200, v("--fg"));
+  t("de mes habitudes cette semaine", 1240, 52, v("--muted"));
+  t("Commente « KIT » · CashClair", 1640, 58, v("--red-hi"));
+  c.toBlob(b => { if (b) dl.save({filename:"mon-alfred.png", data:b}).catch(() => toast("Image non enregistrée.")); }, "image/png");
+}
+
+/* ---------- Page Habitudes ---------- */
+function renderHabitudes(){
+  const day = todayISO(), N = 30;
+  const days = []; for (let i = N-1; i >= 0; i--) days.push(addDays(day, -i));
+  const full = days.filter(d => S.habits.length && S.habits.every(x => doneOn(d, x.id))).length;
+  const best = S.habits.reduce((m, x) => Math.max(m, streak(x.id)), 0);
+  const hist = S.habits.length ? h("section",{class:"card"},
+    h("div",{class:"card-h"}, h("h2",{text:"Les 30 derniers jours"}), h("span",{class:"small", text:fmtDay(days[0])+" → aujourd'hui"})),
+    h("div",{class:"card-b"}, h("ul",{class:"habits"}, S.habits.map(x => {
+      const n = days.filter(d => doneOn(d, x.id)).length;
+      const strip = h("span",{class:"strip", "aria-label":n+" jours sur "+N});
+      for (const d of days) strip.append(h("i",{class:(doneOn(d, x.id) ? "on" : "")+(d === day ? " today" : ""), title:fmtDay(d,{weekday:"short"})}));
+      return h("li",{class:"task habit"}, h("i",{class:"pdot p-"+x.projet}),
+        h("div",{style:"min-width:0"}, h("div",{class:"tx", text:x.texte}), h("div",{class:"sub"}, strip)),
+        h("span",{class:"streak", text:n+"/"+N}));
+    })))) : null;
+  return h("div",{class:"wrap"},
+    h("header",{class:"head"},
+      h("div",null, h("div",{class:"eyebrow", text:"Chaque jour"}), h("h1",{text:"Habitudes"}),
+        h("p",{class:"lede", text:"Les cases se vident chaque matin : coche ce que tu as fait aujourd'hui. Les séries comptent les jours d'affilée."})),
+      clockEl()),
+    dataBanner(),
+    S.habits.length ? h("section",{class:"facts", "aria-label":"Bilan"},
+      h("div",{class:"fact"}, h("div",{class:"l", text:"Aujourd'hui"}), h("div",{class:"v num", text:S.habits.filter(x => doneOn(day, x.id)).length+" / "+S.habits.length}), h("div",{class:"c", text:"habitudes faites"})),
+      h("div",{class:"fact"}, h("div",{class:"l", text:"Meilleure série en cours"}), h("div",{class:"v num", text:best+" j"}), h("div",{class:"c", text:"jours d'affilée"})),
+      h("div",{class:"fact"}, h("div",{class:"l", text:"Journées complètes"}), h("div",{class:"v num", text:full+" / "+N}), h("div",{class:"c", text:"toutes les habitudes cochées"}))) : null,
+    weeksCard(),
+    h("div",{class:"grid2"}, h("div",{class:"col"}, habitsCard(null)), h("div",{class:"col"}, hist)));
 }
 
 /* ---------- Page projet ---------- */
 function renderProjet(id){
   const p = S.projets.get(id), meta = PAGES.find(x => x.id === id);
   if (!p) return h("div",{class:"wrap"}, h("header",{class:"head"}, h("div",null, h("div",{class:"eyebrow", text:"Projet"}), h("h1",{text:meta.label}))), dataBanner(),
-    h("div",{class:"card"}, h("div",{class:"empty"}, h("b",{text:S.dbState === "loading" ? "Chargement…" : "Pas encore de données"}), S.dbState === "loading" ? "Lecture du tableau." : "Claude remplit cette page depuis le coffre.")));
+    h("div",{class:"card"}, h("div",{class:"empty"}, h("b",{text:S.dbState === "loading" ? "Chargement…" : "Pas encore de données"}), S.dbState === "loading" ? "Lecture du tableau." : "Dis à Alfred ce que tu veux suivre ici.")));
 
   const statusCtl = S.canWrite
     ? (() => { const sel = h("select",{class:"status-select", id:"statut-"+id, "aria-label":"Statut du projet"}, ["vert","orange","rouge"].map(v => h("option",{value:v, selected:p.statut === v ? true : null, text:STATUT[v]})));
@@ -745,8 +1873,8 @@ function renderProjet(id){
   const notesCard = p.notes ? h("section",{class:"card"}, h("div",{class:"card-h"}, h("h2",{text:"Notes"})), h("div",{class:"card-b"}, h("p",{class:"notes", text:p.notes}))) : null;
 
   return h("div",{class:"wrap"}, head, dataBanner(), metrics, facts,
-    h("div",{class:"grid2"}, h("div",{class:"col"}, nextCard, taskCard, notesCard), h("div",{class:"col"}, agendaCard(id))),
-    p.source ? h("p",{class:"source", text:"Source dans le coffre : "+p.source}) : null);
+    h("div",{class:"grid2"}, h("div",{class:"col"}, habitsCard(id), nextCard, taskCard, notesCard), h("div",{class:"col"}, agendaCard(id))),
+    p.source ? h("p",{class:"source", text:"Note liée : "+p.source}) : null);
 }
 
 /* ---------- Rendu ---------- */
@@ -760,11 +1888,12 @@ function render(){
   if (id !== lastPage){ S.calMonth = null; S.calDay = null; }
   const keep = id === lastPage ? window.scrollY : 0;
   const chatFocus = inputEl && ae === inputEl ? [inputEl.selectionStart, inputEl.selectionEnd] : null;
-  main.replaceChildren(id === "accueil" ? renderAccueil() : renderProjet(id));
+  document.body.classList.toggle("immersive", id === "vue3d");
+  main.replaceChildren(id === "accueil" ? renderAccueil() : id === "habitudes" ? renderHabitudes() : id === "vue3d" ? renderVue3D() : renderProjet(id));
   lastPage = id;
   renderNav();
   window.scrollTo(0, keep);
-  if (chatFocus && id === "accueil"){ inputEl.focus({preventScroll:true}); try { inputEl.setSelectionRange(chatFocus[0], chatFocus[1]); } catch(e){} }
+  if (chatFocus && (id === "accueil" || id === "vue3d")){ inputEl.focus({preventScroll:true}); try { inputEl.setSelectionRange(chatFocus[0], chatFocus[1]); } catch(e){} }
 }
 document.addEventListener("focusout", () => { if (S.pendingRender) setTimeout(render, 0); });
 window.addEventListener("hashchange", () => { S.editingNext = null; render(); });
@@ -792,6 +1921,8 @@ async function askCalendar(){
 }
 
 /* ---------- Démarrage ---------- */
+function pickVoiceSafe(){ if (synth) pickVoice(); }
+applyTheme();
 render();
 const C = window.claude;
 try { S.lastSeen = localStorage.getItem("alfred-lastseen"); } catch(e){ S.lastSeen = null; }
@@ -802,8 +1933,39 @@ if (!C || typeof C.use !== "function"){
     sample = s;
     if (!s){ sampleState = "off"; refreshChat(); return; }
     const lim = await s.limits().catch(() => null);
-    toolsOk = !!(lim && lim.tools); sampleState = "ok"; refreshChat();
+    toolsOk = !!(lim && lim.tools); toolsMax = (lim && lim.tools && lim.tools.maxCount) || 20; imagesOk = !!(lim && lim.images); sampleState = "ok"; refreshChat(); maybeBrief();
   }).catch(() => { sampleState = "off"; refreshChat(); });
+
+  C.use("downloads").then(d => { dl = d || null; if (dl) render(); }).catch(() => {});
+
+  C.use("dictation").then(d => {
+    dict = d || null;
+    if (!dict){ refreshChat(); return; }
+    dict.onFinal(({text}) => {
+      if (convo && isStopCmd(voiceBuf+" "+text)){ endConvo(); toast("Conversation arrêtée."); return; }   // « stop Alfred », même pendant qu'il parle
+      if (!convo || voiceState !== "listening" || Date.now() < ignoreUntil) return; voiceBuf += text; setVoice("listening", voiceBuf.trim()); armSilence(); });
+    dict.onPartial(({text}) => { if (text) VOICE.level = Math.max(VOICE.level, 0.5); if (!convo || voiceState !== "listening" || Date.now() < ignoreUntil) return; const t = (voiceBuf+" "+text).trim(); if (t) setVoice("listening", t); if (text) clearTimeout(silenceTimer); else if (voiceBuf.trim()) armSilence(); });
+    dict.onState(({state, reason}) => {
+      if (state === "listening" && voiceState === "starting") setVoice("listening");
+      if (state === "idle" && convo){
+        convo = false; clearTimeout(silenceTimer);
+        if (voiceState === "listening" || voiceState === "starting") setVoice("idle");
+        if (reason === "time_limit") toast("Conversation arrêtée après 60 minutes : touche le micro pour reprendre.");
+        if (reason === "unavailable" && micBtn) micBtn.hidden = true;
+      }
+    });
+    refreshChat();
+  }).catch(() => { dict = null; refreshChat(); });
+
+  C.use("tts").then(t => {
+    ttsApi = t || null;
+    if (ttsApi) ttsApi.onState(({state, reason}) => {
+      if (state === "idle" && voiceState === "speaking" && !busy) resumeListening();
+      if (state === "idle" && (reason === "not_granted" || reason === "unavailable")) toast("La voix de Alfred est coupée ("+reason+").");
+    });
+    if (ttsApi && typeof ttsApi.onPosition === "function") ttsApi.onPosition(() => { VOICE.level = Math.max(VOICE.level, 0.55 + Math.random()*0.45); });
+    paintSpeaker(); paintVoiceSelect();
+  }).catch(() => { ttsApi = null; paintSpeaker(); });
 
   C.use("mcp").then(m => {
     mcp = m;
@@ -819,6 +1981,13 @@ if (!C || typeof C.use !== "function"){
     else S.canWrite = true;
     let loaded = false;
     const timer = setTimeout(() => { if (!loaded){ S.dbState = "lent"; render(); } }, 10000);
+    db.doc("config/page").onSnapshot(snap => {
+      const d = snap.exists ? snap.data() : null, key = JSON.stringify(d);
+      if (key === configKey) return;
+      configKey = key; applyConfig(d);
+      if (!busy && voiceState === "idle" && !convo){ if (chatEl){ chatEl.remove(); chatEl = null; } pickVoiceSafe(); }
+      render();
+    }, () => {});
     db.collection("projets").onSnapshot(snap => {
       S.projets = new Map(snap.docs.map(d => [d.id, d.data()]));
       if (!snap.metadata.fromCache){ loaded = true; clearTimeout(timer); S.dbState = "ok"; }
@@ -827,6 +1996,20 @@ if (!C || typeof C.use !== "function"){
     }, () => { clearTimeout(timer); loaded = true; S.dbState = "erreur"; render(); });
     db.collection("journal").orderBy("at","desc").limit(20).onSnapshot(snap => {
       S.journal = snap.docs.map(d => d.data());
+      render();
+    }, () => {});
+    db.doc("briefs/"+todayISO()).onSnapshot(snap => {
+      if (snap.metadata && snap.metadata.fromCache && !snap.exists) return;
+      briefDoc = snap.exists ? snap.data() : null;
+      render(); setTimeout(maybeBrief, 2500);
+    }, () => {});
+    db.doc("habitudes/config").onSnapshot(snap => {
+      const d = snap.exists ? snap.data() : null;
+      S.habits = (d && Array.isArray(d.items)) ? d.items : [];
+      render();
+    }, () => {});
+    db.collection("habitudes_log").orderBy("date","desc").limit(90).onSnapshot(snap => {
+      S.hlog = new Map(snap.docs.map(x => { const d = x.data(); return [d.date || x.id, Array.isArray(d.fait) ? d.fait : []]; }));
       render();
     }, () => {});
     window.addEventListener("pagehide", () => { try { localStorage.setItem("alfred-lastseen", new Date().toISOString()); } catch(e){} });
