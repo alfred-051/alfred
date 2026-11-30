@@ -368,12 +368,6 @@ h2{font-size:15px;letter-spacing:-.005em}
   .jv-sheet-b{padding:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 }
 
-/* Brief du matin */
-.brief{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 16px;border-color:rgba(232,80,90,.3);background:linear-gradient(100deg,rgba(161,28,38,.18),var(--s1) 60%)}
-.brief .mk{width:28px;height:28px;border-radius:9px;display:grid;place-content:center;background:linear-gradient(145deg,#c42531,#5e0f15);font-weight:700;font-size:13px}
-.brief .bt{font-size:12px;font-family:var(--mono);color:var(--red-hi);letter-spacing:.06em;text-transform:uppercase}
-.brief p{margin:4px 0 0;white-space:pre-wrap;font-size:14.5px;overflow-wrap:anywhere}
-
 /* Voix */
 .mic{display:grid;place-content:center;width:44px;height:44px;padding:0;border-radius:50%;flex:none}
 .mic svg{width:20px;height:20px}
@@ -901,7 +895,6 @@ function renderAccueil(){
       s3),
     dataBanner(),
     installCard(),
-    briefCard(),
     agendaCard(null),
     sinceCard(),
     projets.length ? h("section",{class:"tiles", "aria-label":"Projets"}, projets.map(tileFor)) : null,
@@ -1338,37 +1331,6 @@ async function send(spoken){
   } finally { busy = false; ctl = null; if (primed) releasePrimed(false); saveTurns(); paintMsgs(); refreshChat(); if (convo && utterPending === 0 && voiceState !== "listening") resumeListening(); }
 }
 
-/* ---------- Brief du matin ---------- */
-let briefDoc, briefBusy = false, briefTried = false;   // briefDoc : undefined = pas encore lu, null = absent
-function briefHidden(){ try { return localStorage.getItem("alfred-brief-hidden") === todayISO(); } catch(e){ return false; } }
-function briefCard(){
-  if (briefHidden()) return null;
-  if (briefDoc && briefDoc.text){
-    return h("section",{class:"card brief", "aria-label":"Brief du jour"},
-      h("span",{class:"mk", "aria-hidden":"true", text:"A"}),
-      h("div",{style:"min-width:0"}, h("div",{class:"bt", text:"Brief du jour"}), h("p",{text:briefDoc.text})),
-      h("button",{class:"x", type:"button", title:"Masquer pour aujourd'hui", "aria-label":"Masquer le brief pour aujourd'hui", text:"×",
-        onclick:() => { try { localStorage.setItem("alfred-brief-hidden", todayISO()); } catch(e){} render(); }}));
-  }
-  if (briefBusy) return h("section",{class:"card brief"}, h("span",{class:"mk", "aria-hidden":"true", text:"A"}),
-    h("div",null, h("div",{class:"bt", text:"Brief du jour"}), h("p",{class:"small", text:"Alfred prépare ton brief…"})), h("span"));
-  return null;
-}
-async function maybeBrief(){
-  if (briefDoc !== null || briefBusy || briefTried || !sample || sampleState !== "ok" || S.dbState !== "ok" || !S.canWrite || !S.projets.size) return;
-  briefTried = true; briefBusy = true; render();
-  const day = todayISO();
-  try {
-    const prompt = rules()+contextBlock()+"\n\nÉcris le brief du matin pour aujourd'hui : 3 lignes courtes au maximum, au tutoiement, chacune commençant par un mot-clé suivi de deux-points :\n"+
-      "Priorité : la chose la plus importante à faire aujourd'hui.\nÀ venir : le prochain contrôle, DS ou rendez-vous important (avec le jour).\nHabitude : l'habitude à ne pas lâcher, avec sa série si elle compte.\n"+
-      "Seulement à partir des données ci-dessus, rien d'inventé. Pas de titre, pas d'emoji, rien d'autre que ces 3 lignes.";
-    const r = await sample(prompt, {modelTier:"quick", cache:false});
-    const text = String(r.text||"").trim().slice(0,600);
-    if (text) await db.doc("briefs/"+day).set({date:day, at:new Date().toISOString(), text});
-  } catch(e){ /* refus ou indisponible : pas de brief aujourd'hui */ }
-  briefBusy = false; render();
-}
-
 /* ---------- Hologramme Alfred (accueil en petit, #vue3d en plein écran) ---------- */
 const HOLO = {mini:null, full:null};
 function glowTex(T, a, b){
@@ -1692,7 +1654,7 @@ function jvTodo(){
     h("div",{class:"card-b"}, open.length ? h("ul",{class:"tasks"}, open.map(o => taskItem(o.pid, o.t, true))) : h("p",{class:"notes", text:"Tout est fait."})));
 }
 function jvFull(id){
-  if (id === "accueil") return h("div",{class:"wrap"}, briefCard(), agendaCard(null), sinceCard(), jvTodo());
+  if (id === "accueil") return h("div",{class:"wrap"}, agendaCard(null), sinceCard(), jvTodo());
   if (id === "habitudes") return renderHabitudes();
   return renderProjet(id);
 }
@@ -1933,7 +1895,7 @@ if (!C || typeof C.use !== "function"){
     sample = s;
     if (!s){ sampleState = "off"; refreshChat(); return; }
     const lim = await s.limits().catch(() => null);
-    toolsOk = !!(lim && lim.tools); toolsMax = (lim && lim.tools && lim.tools.maxCount) || 20; imagesOk = !!(lim && lim.images); sampleState = "ok"; refreshChat(); maybeBrief();
+    toolsOk = !!(lim && lim.tools); toolsMax = (lim && lim.tools && lim.tools.maxCount) || 20; imagesOk = !!(lim && lim.images); sampleState = "ok"; refreshChat();
   }).catch(() => { sampleState = "off"; refreshChat(); });
 
   C.use("downloads").then(d => { dl = d || null; if (dl) render(); }).catch(() => {});
@@ -1997,11 +1959,6 @@ if (!C || typeof C.use !== "function"){
     db.collection("journal").orderBy("at","desc").limit(20).onSnapshot(snap => {
       S.journal = snap.docs.map(d => d.data());
       render();
-    }, () => {});
-    db.doc("briefs/"+todayISO()).onSnapshot(snap => {
-      if (snap.metadata && snap.metadata.fromCache && !snap.exists) return;
-      briefDoc = snap.exists ? snap.data() : null;
-      render(); setTimeout(maybeBrief, 2500);
     }, () => {});
     db.doc("habitudes/config").onSnapshot(snap => {
       const d = snap.exists ? snap.data() : null;
