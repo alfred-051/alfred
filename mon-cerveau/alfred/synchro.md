@@ -1,0 +1,23 @@
+# Mettre à jour Alfred
+
+Quand : le hook Stop le demande (une note a changé), ou quand l'utilisateur dit « mets à jour Alfred ».
+Lis seulement : les README.md des projets de 10-projets/ (Objectif, Statut, Prochaine action), le dernier programme de 50-programmes/, le dernier bilan de 40-journal/.
+
+## Cas 1 : Alfred en page Claude (le lien est dans alfred/alfred-url.txt)
+Outil `ArtifactData`, avec ce lien comme `url` :
+1. `list` de la collection `projets` (note les `version`). Ne jamais écraser une tâche cochée ou ajoutée depuis la page.
+2. Pour chaque projet touché : `update` avec `if_version`, seulement les champs qui changent :
+   `statut` (vert, orange, rouge), `objectif`, `prochaineAction`, `taches` (liste complète [{id, texte, fait, date?}] : garde les id et l'état `fait`, nouvel id pour une nouvelle tâche), `echeances` [{date AAAA-MM-JJ, heure?, texte}], `suivi` (séries [{label, unite, cible?, points [{d, v}]}] : AJOUTE un point daté, n'efface jamais), `kpis`, `notes`, `maj`.
+   Nouveau projet : crée le document ET ajoute sa page dans le bloc CONFIG de alfred/mon-alfred.html, puis republie ce fichier avec l'outil Artifact (même `file_path`, sans `capabilities`).
+3. `set` d'un document dans `journal` : id = date-heure (ex. 2026-11-21T19-00), `at` (ISO UTC), `items` [{projet, texte}] : une ligne courte par nouveauté.
+
+## Cas 2 : Alfred en page locale (alfred/alfred.html)
+Réécris `alfred/alfred-data.js` en gardant `window.Alfred = { ... };` (JSON valide après le =) :
+`prenom`, `maj`, `priorites` (3), `depuis` (nouveautés en haut, 8 max), `projets` [{id, nom, statut, objectif, prochaineAction, taches, suivi}], `echeances`, `programme` {semaine, texte}.
+
+## Ensuite
+Lance `python .claude/hooks/alfred-stop.py mark` (avec la commande Python de cet ordinateur) et dis-le en une ligne.
+
+## Règles
+- Zéro invention : chaque chiffre vient d'une note ou de l'utilisateur.
+- Pas de mot de passe, de code ni de numéro de carte.

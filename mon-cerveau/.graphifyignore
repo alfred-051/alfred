@@ -1,0 +1,14 @@
+# Ce que le graphe ignore
+90-archives/
+.claude/
+CLAUDE.md
+alfred/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.html
+*.mp4
+*.mp3
+*.m4a
+LISEZ-MOI.txt
