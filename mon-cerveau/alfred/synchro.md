@@ -8,7 +8,9 @@ Outil `ArtifactData`, avec ce lien comme `url` :
 1. `list` de la collection `projets` (note les `version`). Ne jamais écraser une tâche cochée ou ajoutée depuis la page.
 2. Pour chaque projet touché : `update` avec `if_version`, seulement les champs qui changent :
    `statut` (vert, orange, rouge), `objectif`, `prochaineAction`, `taches` (liste complète [{id, texte, fait, date?}] : garde les id et l'état `fait`, nouvel id pour une nouvelle tâche), `echeances` [{date AAAA-MM-JJ, heure?, texte}], `suivi` (séries [{label, unite, cible?, points [{d, v}]}] : AJOUTE un point daté, n'efface jamais), `kpis`, `notes`, `maj`.
-   Nouveau projet : crée le document ET ajoute sa page dans le bloc CONFIG de alfred/mon-alfred.html, puis republie ce fichier avec l'outil Artifact (même `file_path`, sans `capabilities`).
+   Nouveau projet : crée le document ET ajoute `{id, label, short, mots}` à `pages` dans le document `config/page` (rien à republier).
+   La page peut elle-même créer des projets, tâches, habitudes et chiffres : s'il manque une note pour un projet créé dans la page, crée-la dans 10-projets/.
+   Habitudes : document `habitudes/config` {items:[{id, texte, projet}]}. Ne modifie pas `habitudes_log`.
 3. `set` d'un document dans `journal` : id = date-heure (ex. 2026-11-21T19-00), `at` (ISO UTC), `items` [{projet, texte}] : une ligne courte par nouveauté.
 
 ## Cas 2 : Alfred en page locale (alfred/alfred.html)
