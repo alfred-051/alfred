@@ -10,7 +10,7 @@ description: Met Alfred à jour avec la dernière version publiée sur GitHub (s
 3. Compare avec `mon-cerveau/alfred/VERSION` du zip. Même version : « Tu es à jour », stop.
 4. Montre les nouveautés (CHANGELOG.md) et les fichiers qui vont changer. Attends son « oui ».
 5. Sauvegarde les fichiers concernés dans `90-archives/maj-alfred-AAAA-MM-JJ/`. Si la personne a modifié un skill, demande avant de l'écraser.
-6. Copie SEULEMENT : `.claude/skills/`, `.claude/hooks/`, `.claude/graphify/*.py`, `alfred/alfred-artefact.html`, `alfred/synchro.md`, `alfred/VERSION`.
+6. Copie SEULEMENT : `.claude/skills/`, `.claude/hooks/`, `.claude/graphify/*.py`, `alfred/alfred-artefact.html`, `alfred/synchro.md`, `alfred/pilote-auto.md`, `alfred/VERSION`.
    Jamais : `CLAUDE.md`, `.claude/settings.json`, les notes (00 à 90), `alfred/alfred-url.txt`, `alfred/alfred-data.js`.
 7. Si `alfred/alfred-url.txt` existe : si l'ancienne page `alfred/mon-alfred.html` avait ses réglages dans son code (version 1.0.0, bloc CONFIG), recopie-les d'abord dans le document `config/page` (format dans `installer-alfred`) avec `etape: 7`. Puis copie le nouveau modèle sur `alfred/mon-alfred.html` et republie à la même adresse (`url`) avec les capacités de `installer-alfred` étape 1. La base (projets, habitudes) est conservée.
-8. Dis en 3 lignes ce qui est nouveau.
+8. Si aucune mise à jour automatique n'existe, propose-la en suivant `alfred/pilote-auto.md`. Dis en 3 lignes ce qui est nouveau.

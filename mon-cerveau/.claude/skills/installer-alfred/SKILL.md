@@ -129,6 +129,16 @@ En une phrase : « Le graphe, c'est la carte de tout ce que tu notes : je retrou
 ```
    (Pas de graphify ? Retire la ligne graphify-stop.) Puis `PY .claude/hooks/alfred-stop.py mark`.
 
+## Le pilote automatique (il n'a rien à faire)
+Seulement si la page est en ligne. Crée-le TOI-MÊME en suivant `alfred/pilote-auto.md`. Une seule phrase avant : « Je programme la mise à jour automatique d'Alfred chaque soir ; elle utilise un peu ton forfait Claude. » S'il refuse (message ou demande d'autorisation), n'insiste pas. Jamais deux fois la même tâche : liste les tâches existantes d'abord.
+
+## Sur son téléphone
+Donne ce tuto tel quel, puis aide-le s'il bloque :
+1. « Installe l'appli Claude sur ton téléphone et connecte-toi avec le même compte. Ouvre Alfred dans tes artefacts et épingle-le. »
+2. « Pour une icône : ouvre le lien d'Alfred sur claude.ai dans le navigateur, connecte-toi, puis Partager (iPhone) ou menu ⋮ (Android) et "Ajouter à l'écran d'accueil". »
+3. « La voix ne marche pas dans l'appli mobile ni sur Safari. Sur Android, essaie dans Chrome. »
+Donne-lui le lien (contenu de `alfred/alfred-url.txt`). Ne partage jamais la page à d'autres.
+
 ## Test final (avant de dire que c'est fini)
 1. `ArtifactData` : `get` de `config/page` et de `habitudes/config`, `list` de `projets`. Chaque id de `pages` a son projet, chaque habitude a un `projet` existant. Corrige ce qui manque.
 2. Écris `etape: 7` (le bandeau d'installation disparaît).
