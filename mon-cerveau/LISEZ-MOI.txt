@@ -1,0 +1,24 @@
+Alfred - ton deuxième cerveau (kit CashClair, gratuit)
+=======================================================
+
+Il te faut : un ordinateur + Claude Code (abonnement Claude payant).
+
+CE DOSSIER « mon-cerveau », C'EST TOUT TON Alfred.
+Claude travaille uniquement dedans. Les dossiers sont déjà prêts :
+  00-inbox (tes idées en vrac), 10-projets, 20-domaines, 30-ressources,
+  40-journal, 50-programmes, 90-archives, alfred (ta page perso).
+Ne les renomme pas et ne les sors pas du dossier.
+
+INSTALLATION EN 3 ÉTAPES
+1. Mets ce dossier « mon-cerveau » où tu veux (par exemple dans Documents). Un seul dossier, pas de doublon.
+2. Ouvre Claude Code DANS ce dossier :
+   - appli Claude (onglet Code) : choisis le dossier « mon-cerveau » lui-même ;
+   - ou dans un terminal : va dans le dossier, puis tape  claude
+   Si c'est le bon dossier, Claude te dit : « Alfred n'est pas encore installé ».
+3. Écris :  installe Alfred
+   Claude te pose quelques questions (15 minutes), te demande le style de ton Alfred
+   (couleurs, ambiance) et installe tout tout seul, y compris le graphe qui lui fait
+   économiser tes messages.
+
+Ne mets jamais de mot de passe, de code ou de numéro de carte dans ce dossier.
+Ce kit est un partage de méthode, pas un conseil personnalisé.

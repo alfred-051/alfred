@@ -1,0 +1,37 @@
+"""Au démarrage de chaque session : projets actifs (titre + prochaine action),
+dernier bilan de la semaine, et rappel si le graphe n'est pas à jour."""
+import os, re, subprocess, sys
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding='utf-8')
+root = Path(os.environ.get('CLAUDE_PROJECT_DIR') or Path(__file__).resolve().parents[2])
+
+if '{{PRENOM}}' in (root / 'CLAUDE.md').read_text(encoding='utf-8'):
+    print("=== Alfred n'est pas encore installé ===")
+    print("Dis à l'utilisateur : tape « installe Alfred » (ou /installer-alfred) pour commencer.")
+    sys.exit(0)
+
+print('=== Projets actifs ===')
+found = False
+for f in sorted(root.glob('10-projets/*/README.md')):
+    t = f.read_text(encoding='utf-8')
+    if 'statut: actif' not in t:
+        continue
+    found = True
+    title = (re.search(r'^# (.+)$', t, re.M) or [None, f.parent.name])[1]
+    m = re.search(r'^## Prochaine action\s*\n+(.+)$', t, re.M)
+    print(f'- {title} : {m.group(1).strip() if m else "(pas définie)"}')
+if not found:
+    print('(aucun projet actif)')
+
+notes = sorted((root / '40-journal').glob('*-W*.md'))
+print('\n=== Dernier bilan ===')
+print(notes[-1].read_text(encoding='utf-8')[:800] if notes else '(aucun bilan)')
+
+try:
+    out = subprocess.run([sys.executable, '.claude/graphify/update.py', 'check'], cwd=root,
+                         capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=25).stdout.strip()
+    if out:
+        print('\n=== Graphe ===\n' + out)
+except Exception:
+    pass

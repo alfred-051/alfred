@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.py\" 2>/dev/null || py \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.py\" 2>/dev/null || python \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.py\" 2>/dev/null || echo \"Alfred n'est pas encore installé : tape « installe Alfred ».\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

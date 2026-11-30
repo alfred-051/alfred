@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alfred</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#14182b;--soft:#5b6178;--line:#e3e6ef;--accent:#3b5bdb;--vert:#2f9e44;--orange:#e8590c;--rouge:#c92a2a;--chip:#eef1fb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--ink:#eef0f8;--soft:#a3a9c2;--line:#2a2f47;--accent:#7b93ff;--chip:#222842}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:4px 0 2px}
+.sub{color:var(--soft);margin:0 0 18px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:26px 0 10px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.row{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.p-nom{font-weight:650;font-size:16px}
+.muted{color:var(--soft);font-size:13px}
+.next{margin:8px 0;padding:8px 10px;background:var(--chip);border-radius:10px;font-size:14px}
+ul{list-style:none;margin:6px 0 0;padding:0}
+li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px}
+li input{margin-top:3px;accent-color:var(--accent)}
+li.fait span{text-decoration:line-through;color:var(--soft)}
+.date{margin-left:auto;color:var(--soft);font-size:12px;white-space:nowrap}
+.ev{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ev:last-child{border:0}
+.ev b{min-width:92px;color:var(--accent);font-weight:600}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:0}
+.prio{counter-reset:p;padding:0}
+.prio li{counter-increment:p}
+.prio li::before{content:counter(p);font-weight:700;color:var(--accent);min-width:16px}
+svg{display:block;margin-top:6px}
+.vide{color:var(--soft);font-style:italic}
+footer{margin-top:30px;color:var(--soft);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<main id="app"><p class="vide">Chargement… (si rien ne s'affiche, demande à Claude : « mets à jour Alfred »)</p></main>
+<script src="alfred-data.js"></script>
+<script>
+(function () {
+  var D = window.Alfred || {};
+  var app = document.getElementById('app');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var couleur = {vert: 'var(--vert)', orange: 'var(--orange)', rouge: 'var(--rouge)'};
+  var fr = function (d) { if (!d) return ''; var x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('fr-FR', {weekday: 'short', day: 'numeric', month: 'short'}); };
+  var coches = {};
+  try { coches = JSON.parse(localStorage.getItem('alfred-coches') || '{}'); } catch (e) {}
+
+  function courbe(s) {
+    var pts = (s.points || []).slice(-20);
+    if (pts.length < 2) return pts.length ? '<div class="muted">' + esc(s.label) + ' : ' + esc(pts[0].v) + ' ' + esc(s.unite || '') + '</div>' : '';
+    var vs = pts.map(function (p) { return +p.v; }), mn = Math.min.apply(0, vs), mx = Math.max.apply(0, vs), w = 240, h = 40;
+    var path = vs.map(function (v, i) { return (i ? 'L' : 'M') + (i * w / (vs.length - 1)).toFixed(1) + ' ' + (h - 4 - (mx === mn ? .5 : (v - mn) / (mx - mn)) * (h - 8)).toFixed(1); }).join(' ');
+    var last = pts[pts.length - 1];
+    return '<div class="muted" style="margin-top:8px">' + esc(s.label) + ' : <b style="color:var(--ink)">' + esc(last.v) + ' ' + esc(s.unite || '') + '</b>' + (s.cible != null ? ' · objectif ' + esc(s.cible) : '') + '</div>' +
+      '<svg width="100%" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" height="40"><path d="' + path + '" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>';
+  }
+
+  var h = '';
+  h += '<h1>Salut ' + esc(D.prenom || '') + ' 👋</h1>';
+  h += '<p class="sub">Tableau mis à jour le ' + esc(fr(D.maj) || '—') + ' · tu dis à Claude ce que tu as fait, il met tout à jour.</p>';
+
+  if ((D.priorites || []).length) {
+    h += '<h2>Mes 3 priorités de la semaine</h2><div class="card"><ul class="prio">' + D.priorites.map(function (p) { return '<li><span>' + esc(p) + '</span></li>'; }).join('') + '</ul></div>';
+  }
+  if ((D.depuis || []).length) {
+    h += '<h2>Depuis ta dernière visite</h2><div class="card"><ul>' + D.depuis.slice(0, 8).map(function (x) { return '<li><span>' + esc(x.texte) + '</span><span class="date">' + esc(fr(x.date)) + '</span></li>'; }).join('') + '</ul></div>';
+  }
+
+  h += '<h2>Mes projets</h2><div class="grid">';
+  (D.projets || []).forEach(function (p) {
+    h += '<div class="card"><div class="row"><span class="dot" style="background:' + (couleur[p.statut] || 'var(--soft)') + '"></span><span class="p-nom">' + esc(p.nom) + '</span></div>';
+    if (p.objectif) h += '<div class="muted">' + esc(p.objectif) + '</div>';
+    if (p.prochaineAction) h += '<div class="next">➜ ' + esc(p.prochaineAction) + '</div>';
+    (p.suivi || []).forEach(function (s) { h += courbe(s); });
+    var t = p.taches || [];
+    if (t.length) {
+      h += '<ul>' + t.map(function (x, i) {
+        var k = p.id + ':' + x.texte, ok = x.fait || coches[k];
+        return '<li class="' + (ok ? 'fait' : '') + '"><input type="checkbox" data-k="' + esc(k) + '"' + (ok ? ' checked' : '') + (x.fait ? ' disabled' : '') + '><span>' + esc(x.texte) + '</span><span class="date">' + esc(fr(x.date)) + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    h += '</div>';
+  });
+  if (!(D.projets || []).length) h += '<div class="card vide">Aucun projet pour l\'instant. Dis à Claude : « crée un projet ».</div>';
+  h += '</div>';
+
+  var ev = (D.echeances || []).slice().sort(function (a, b) { return (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || '')); });
+  var auj = new Date().toISOString().slice(0, 10);
+  ev = ev.filter(function (e) { return e.date >= auj; }).slice(0, 12);
+  h += '<h2>À venir</h2><div class="card">' + (ev.length ? ev.map(function (e) { return '<div class="ev"><b>' + esc(fr(e.date)) + (e.heure ? ' ' + esc(e.heure) : '') + '</b><span>' + esc(e.texte) + '</span></div>'; }).join('') : '<span class="vide">Rien de prévu.</span>') + '</div>';
+
+  if (D.programme && D.programme.texte) {
+    h += '<h2>Programme ' + esc(D.programme.semaine || 'de la semaine') + '</h2><div class="card"><pre>' + esc(D.programme.texte) + '</pre></div>';
+  }
+  h += '<footer>Alfred · ton deuxième cerveau · les cases que tu coches ici restent sur cet appareil : dis-le aussi à Claude pour qu\'il le note.</footer>';
+  app.innerHTML = h;
+
+  app.addEventListener('change', function (e) {
+    var k = e.target.getAttribute('data-k'); if (!k) return;
+    coches[k] = e.target.checked;
+    e.target.parentNode.className = e.target.checked ? 'fait' : '';
+    try { localStorage.setItem('alfred-coches', JSON.stringify(coches)); } catch (err) {}
+  });
+})();
+</script>
+</body>
+</html>
