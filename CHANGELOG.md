@@ -1,5 +1,14 @@
 # Versions
 
+## 2.0.0 (12/12/2026)
+- Alfred devient une plateforme de modules à la carte : catalogue (`catalogue.json`) et outil `alfred.py` (catalogue, infos, installer, retirer, etat, mettre-a-jour, accueil), sans dépendance.
+- Message d'accueil au premier lancement : mode d'emploi, gestion des tokens, liste des modules à cocher (skill `alfred`).
+- Chaque module s'installe depuis GitHub à la demande (zip, sans git), est vérifié avant copie, noté dans un fichier d'état, et se retire proprement (fichiers modifiés rangés dans `90-archives/`).
+- Nouveau module **Studio vidéo** : méthode complète + `analyser_compte.py` (médiane, vidéos à 3x), `grille_retention.py` (rétention seconde par seconde), `meta_connexion.py` (connexion API Instagram, stats des Reels, publication après accord ; jeton hors du coffre).
+- Nouveau module **Newsletter finance** : marchés et actus sans clé, page HTML archivée chaque jour, programmable (Windows ou cron), jamais de conseil d'achat.
+- graphify devient un module externe, installé depuis sa source officielle avec accord.
+- `outils/verifier_donnees_perso.py` bloque toute publication contenant des données personnelles ; tests pytest.
+
 ## 1.1.0 (30/11/2026)
 - La page apparaît dès le début de l'installation et se remplit en direct.
 - Chat qui agit : tâches, habitudes, projets, chiffres, dates, couleurs.

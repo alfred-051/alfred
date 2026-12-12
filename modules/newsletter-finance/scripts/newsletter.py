@@ -1,0 +1,343 @@
+"""Newsletter finance : marchés + actualités → une page HTML soignée, archivée chaque jour.
+
+    python newsletter.py init [--dossier newsletter]          crée newsletter/config.json (à ton goût)
+    python newsletter.py generer [--config newsletter/config.json] [--mot mot.txt] [--hors-ligne donnees.json]
+    python newsletter.py planifier --heure 07:30 [--tous-les-jours] [--oui]
+    python newsletter.py planifier --retirer [--oui]
+
+Règle absolue : jamais de conseil d'achat ou de vente. Chaque numéro porte « Pas un conseil en investissement ».
+Sans --oui, planifier montre seulement la commande (code 3).
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from string import Template
+
+ICI = Path(__file__).resolve().parent
+sys.path.insert(0, str(ICI))
+import actus  # noqa: E402
+import marches  # noqa: E402
+
+MODELE = ICI.parent / "modele.html"
+NOM_TACHE = "Alfred newsletter"
+MARQUEUR_CRON = "# alfred-newsletter"
+CODE_CONFIRMATION = 3
+AVERTISSEMENT = ("Pas un conseil en investissement. Informations générales, à but éducatif, issues de sources "
+                 "publiques citées. Les marchés peuvent baisser : ne décide jamais sur la base de cette lettre.")
+INTERDITS = re.compile(
+    r"\b(ach[eè]te[sz]?|achetez|vend[sz]?|vendez|à acheter|à vendre|il faut (acheter|vendre)|"
+    r"je (te |vous )?(conseille|recommande)|investis(sez)? (dans|sur)|fonce[sz]?|ne rate pas)\b", re.I)
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+        "novembre", "décembre"]
+
+CONFIG_DEFAUT = {
+    "titre": "Ma lettre des marchés",
+    "dossier_sortie": "newsletter",
+    "marches": [
+        {"titre": "Indices", "items": [
+            {"nom": "CAC 40", "symbole": "^FCHI"}, {"nom": "Euro Stoxx 50", "symbole": "^STOXX50E"},
+            {"nom": "DAX", "symbole": "^GDAXI"}, {"nom": "S&P 500", "symbole": "^GSPC"},
+            {"nom": "Nasdaq", "symbole": "^IXIC"}, {"nom": "Nikkei 225", "symbole": "^N225"}]},
+        {"titre": "Actions suivies", "items": [
+            {"nom": "LVMH", "symbole": "MC.PA"}, {"nom": "TotalEnergies", "symbole": "TTE.PA"},
+            {"nom": "Airbus", "symbole": "AIR.PA"}, {"nom": "Apple", "symbole": "AAPL"},
+            {"nom": "Microsoft", "symbole": "MSFT"}, {"nom": "Nvidia", "symbole": "NVDA"}]},
+        {"titre": "Matières premières et crypto", "items": [
+            {"nom": "Pétrole Brent", "symbole": "BZ=F"}, {"nom": "Or", "symbole": "GC=F"},
+            {"nom": "Bitcoin", "symbole": "BTC-USD"}]},
+    ],
+    "devises": ["USD", "GBP", "JPY", "CHF"],
+    "taux": True,
+    "flux": [
+        {"nom": "Le Monde Économie", "url": "https://www.lemonde.fr/economie/rss_full.xml"},
+        {"nom": "Le Monde International", "url": "https://www.lemonde.fr/international/rss_full.xml",
+         "garder": ["geopolitique"]},
+        {"nom": "France 24 Économie", "url": "https://www.france24.com/fr/economie/rss"},
+        {"nom": "BBC Business", "url": "https://feeds.bbci.co.uk/news/business/rss.xml"},
+        {"nom": "CNBC Markets", "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html"},
+    ],
+    "actus_par_theme": 4,
+    "actus_heures": 36,
+}
+
+
+class ErreurNewsletter(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- format
+
+def nombre_fr(v: float, decimales: int = 2) -> str:
+    s = f"{v:,.{decimales}f}"
+    return s.replace(",", " ").replace(".", ",")
+
+
+def variation_fr(v) -> str:
+    if not isinstance(v, (int, float)):
+        return "–"
+    signe = "+" if v > 0 else ("−" if v < 0 else "")
+    return f"{signe}{nombre_fr(abs(v))} %"
+
+
+def classe(v) -> str:
+    if not isinstance(v, (int, float)) or v == 0:
+        return "neutre"
+    return "hausse" if v > 0 else "baisse"
+
+
+def date_fr(d: dt.date) -> str:
+    return f"{JOURS[d.weekday()]} {d.day} {MOIS[d.month - 1]} {d.year}"
+
+
+def e(x) -> str:
+    return html.escape(str(x or ""), quote=True)
+
+
+# ---------------------------------------------------------------- rendu
+
+def verifier_sans_conseil(texte: str) -> None:
+    m = INTERDITS.search(texte)
+    if m:
+        raise ErreurNewsletter(f"Formulation interdite (conseil d'achat/vente) : « {m.group(0)} ». "
+                               "Décris ce qui s'est passé, ne dis jamais quoi faire.")
+
+
+def bloc_marches(donnees: dict) -> str:
+    parts = []
+    for g in donnees["groupes"]:
+        if not g["lignes"]:
+            continue
+        lignes = []
+        for l in g["lignes"]:
+            if l.get("etat") != "ok":
+                lignes.append(f'<tr><td>{e(l["nom"])}</td><td class="num">indisponible</td><td></td></tr>')
+                continue
+            if l.get("unite") == "%":
+                val = f"{nombre_fr(l['valeur'], 2)} %"
+                if l.get("ecart_points") is not None:
+                    var = f"{'+' if l['ecart_points'] >= 0 else '−'}{nombre_fr(abs(l['ecart_points']), 2)} pt"
+                    cl = classe(l["ecart_points"])
+                else:
+                    var, cl = variation_fr(l.get("variation")), classe(l.get("variation"))
+            else:
+                dec = 4 if l["valeur"] < 10 else 2
+                val = nombre_fr(l["valeur"], dec) + (f" {e(l.get('devise'))}" if l.get("devise") else "")
+                var, cl = variation_fr(l.get("variation")), classe(l.get("variation"))
+            lignes.append(f'<tr><td>{e(l["nom"])}</td><td class="num">{val}</td>'
+                          f'<td class="num {cl}">{var}</td></tr>')
+        parts.append(f'<h3>{e(g["titre"])}</h3><table>{"".join(lignes)}</table>')
+    return "\n".join(parts)
+
+
+def bloc_mouvements(hb: dict) -> str:
+    def liste(items):
+        if not items:
+            return "<li>aucune</li>"
+        return "".join(f'<li><b>{e(l["nom"])}</b> <span class="{classe(l["variation"])}">'
+                       f'{variation_fr(l["variation"])}</span></li>' for l in items)
+    return (f'<div class="colonnes"><div><h3 class="hausse">Plus fortes hausses</h3><ul>{liste(hb["hausses"])}</ul></div>'
+            f'<div><h3 class="baisse">Plus fortes baisses</h3><ul>{liste(hb["baisses"])}</ul></div></div>')
+
+
+TITRES_THEMES = {"geopolitique": "Géopolitique", "hausse": "Ce qui monte", "baisse": "Ce qui baisse",
+                 "marches": "Marchés et entreprises", "autre": "Autres actualités"}
+
+
+def bloc_actus(a: dict) -> str:
+    parts = []
+    for theme, titre in TITRES_THEMES.items():
+        arts = a["themes"].get(theme) or []
+        if not arts:
+            continue
+        items = "".join(
+            f'<li><a href="{e(x["lien"])}">{e(x["titre"])}</a> <span class="source">— {e(x["source"])}</span></li>'
+            for x in arts)
+        parts.append(f"<h3>{titre}</h3><ul class=\"actus\">{items}</ul>")
+    return "\n".join(parts) or "<p>Aucune actualité récupérée aujourd'hui.</p>"
+
+
+def resume_auto(donnees: dict, hb: dict) -> str:
+    """Une phrase factuelle : ce qui s'est passé, sans jugement ni conseil."""
+    morceaux = []
+    for g in donnees["groupes"][:1]:
+        for l in g["lignes"][:4]:
+            if l.get("etat") == "ok" and isinstance(l.get("variation"), (int, float)):
+                morceaux.append(f"{l['nom']} {variation_fr(l['variation'])}")
+    phrase = "Séance : " + ", ".join(morceaux) + "." if morceaux else "Données de marché partielles aujourd'hui."
+    if hb["hausses"]:
+        phrase += f" Plus forte hausse suivie : {hb['hausses'][0]['nom']} ({variation_fr(hb['hausses'][0]['variation'])})."
+    if hb["baisses"]:
+        phrase += f" Plus forte baisse suivie : {hb['baisses'][0]['nom']} ({variation_fr(hb['baisses'][0]['variation'])})."
+    return phrase
+
+
+def rendre(config: dict, donnees_marches: dict, donnees_actus: dict, jour: dt.date, mot: str = "") -> str:
+    if mot:
+        verifier_sans_conseil(mot)
+    hb = marches.hausses_baisses(donnees_marches)
+    sources = sorted({l["source"] for g in donnees_marches["groupes"] for l in g["lignes"]} |
+                     {f["nom"] for f in config.get("flux", [])})
+    modele = Template(MODELE.read_text(encoding="utf-8"))
+    page = modele.safe_substitute(
+        titre=e(config.get("titre", "Ma lettre des marchés")),
+        date=e(date_fr(jour)),
+        resume=e(resume_auto(donnees_marches, hb)),
+        mot=f'<section class="mot"><h2>Le mot du jour</h2><p>{e(mot)}</p></section>' if mot else "",
+        marches=bloc_marches(donnees_marches),
+        mouvements=bloc_mouvements(hb),
+        actus=bloc_actus(donnees_actus),
+        sources=e(", ".join(sources)),
+        avertissement=e(AVERTISSEMENT),
+        erreurs=e(" · ".join(donnees_marches.get("erreurs", []) + donnees_actus.get("erreurs", []))),
+    )
+    if "Pas un conseil en investissement" not in page:
+        raise ErreurNewsletter("La mention « Pas un conseil en investissement » manque au modèle : numéro bloqué.")
+    return page
+
+
+def archiver(page: str, donnees: dict, dossier: Path, jour: dt.date) -> Path:
+    (dossier / "donnees").mkdir(parents=True, exist_ok=True)
+    fichier = dossier / f"{jour.isoformat()}.html"
+    fichier.write_text(page, encoding="utf-8")
+    (dossier / "donnees" / f"{jour.isoformat()}.json").write_text(
+        json.dumps(donnees, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    shutil.copyfile(fichier, dossier / "derniere.html")
+    numeros = sorted((p for p in dossier.glob("????-??-??.html")), reverse=True)
+    liens = "".join(f'<li><a href="{p.name}">{date_fr(dt.date.fromisoformat(p.stem))}</a></li>' for p in numeros)
+    (dossier / "index.html").write_text(
+        f'<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><title>Archives</title>'
+        f'<body style="font-family:system-ui;max-width:640px;margin:40px auto"><h1>Archives</h1><ul>{liens}</ul>'
+        f'<p><small>{e(AVERTISSEMENT)}</small></p></body></html>', encoding="utf-8")
+    return fichier
+
+
+def charger_config(chemin: Path | None) -> dict:
+    config = json.loads(json.dumps(CONFIG_DEFAUT))
+    if chemin and chemin.exists():
+        config.update(json.loads(chemin.read_text(encoding="utf-8")))
+    return config
+
+
+def generer(config: dict, dossier: Path, jour: dt.date | None = None, mot: str = "",
+            hors_ligne: dict | None = None) -> Path:
+    jour = jour or dt.date.today()
+    if hors_ligne:
+        dm, da = hors_ligne["marches"], hors_ligne["actus"]
+    else:
+        dm = marches.collecter(config)
+        da = actus.collecter(config.get("flux", []), config.get("actus_par_theme", 4), config.get("actus_heures", 36))
+    page = rendre(config, dm, da, jour, mot)
+    return archiver(page, {"marches": dm, "actus": da}, dossier, jour)
+
+
+# ---------------------------------------------------------------- planification
+
+def commande_planification(heure: str, script: Path, config: Path, tous_les_jours: bool,
+                           systeme: str | None = None, python: str | None = None) -> list[str] | str:
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", heure):
+        raise ErreurNewsletter("Heure au format HH:MM, par exemple 07:30.")
+    systeme = systeme or platform.system()
+    python = python or sys.executable
+    if systeme == "Windows":
+        action = f'"{python}" "{script}" generer --config "{config}"'
+        cmd = ["schtasks", "/Create", "/TN", NOM_TACHE, "/TR", action, "/ST", heure, "/F"]
+        cmd[2:2] = ["/SC", "DAILY"] if tous_les_jours else ["/SC", "WEEKLY", "/D", "MON,TUE,WED,THU,FRI"]
+        return cmd
+    h, m = heure.split(":")
+    jours = "*" if tous_les_jours else "1-5"
+    return (f'{int(m)} {int(h)} * * {jours} cd "{config.parent.parent}" && "{python}" "{script}" generer '
+            f'--config "{config}" {MARQUEUR_CRON}')
+
+
+def planifier(heure: str | None, config: Path, tous_les_jours: bool, retirer: bool, oui: bool,
+              systeme: str | None = None, lancer=subprocess.run) -> int:
+    systeme = systeme or platform.system()
+    script = Path(__file__).resolve()
+    if retirer:
+        cmd = ["schtasks", "/Delete", "/TN", NOM_TACHE, "/F"] if systeme == "Windows" else "crontab (ligne alfred-newsletter)"
+    else:
+        if not heure:
+            raise ErreurNewsletter("Donne l'heure : --heure 07:30")
+        cmd = commande_planification(heure, script, config.resolve(), tous_les_jours, systeme)
+    affichage = " ".join(f'"{c}"' if " " in c else c for c in cmd) if isinstance(cmd, list) else cmd
+    if not oui:
+        print(("Retirer" if retirer else "Programmer") + " la newsletter :")
+        print(f"  {affichage}")
+        print("\nCONFIRMATION REQUISE : demande l'accord de l'utilisateur, puis relance avec --oui.")
+        return CODE_CONFIRMATION
+    if isinstance(cmd, list):
+        r = lancer(cmd, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise ErreurNewsletter(f"Le Planificateur de tâches a refusé : {(r.stderr or r.stdout).strip()}")
+    else:
+        actuel = lancer(["crontab", "-l"], capture_output=True, text=True)
+        lignes = [l for l in (actuel.stdout or "").splitlines() if MARQUEUR_CRON not in l]
+        if not retirer:
+            lignes.append(cmd)
+        r = lancer(["crontab", "-"], input="\n".join(lignes) + "\n", capture_output=True, text=True)
+        if r.returncode != 0:
+            raise ErreurNewsletter(f"crontab a refusé : {r.stderr.strip()}")
+    print("Planification retirée." if retirer else f"Newsletter programmée à {heure}"
+          + (" tous les jours." if tous_les_jours else " du lundi au vendredi."))
+    return 0
+
+
+# ---------------------------------------------------------------- entrée
+
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = p.add_subparsers(dest="cmd", required=True)
+    i = s.add_parser("init"); i.add_argument("--dossier", type=Path, default=Path("newsletter"))
+    g = s.add_parser("generer"); g.add_argument("--config", type=Path, default=Path("newsletter/config.json"))
+    g.add_argument("--mot", type=Path, help="fichier texte : le mot du jour (factuel, jamais un conseil)")
+    g.add_argument("--hors-ligne", type=Path, help="données déjà collectées (JSON), sans réseau")
+    g.add_argument("--date", help="AAAA-MM-JJ (par défaut aujourd'hui)")
+    pl = s.add_parser("planifier"); pl.add_argument("--heure"); pl.add_argument("--tous-les-jours", action="store_true")
+    pl.add_argument("--retirer", action="store_true"); pl.add_argument("--oui", action="store_true")
+    pl.add_argument("--config", type=Path, default=Path("newsletter/config.json"))
+    a = p.parse_args(argv)
+    try:
+        if a.cmd == "init":
+            a.dossier.mkdir(parents=True, exist_ok=True)
+            cible = a.dossier / "config.json"
+            if cible.exists():
+                print(f"{cible} existe déjà : je le garde.")
+            else:
+                conf = dict(CONFIG_DEFAUT, dossier_sortie=str(a.dossier))
+                cible.write_text(json.dumps(conf, ensure_ascii=False, indent=2), encoding="utf-8")
+                print(f"Config créée : {cible} (modifie les actions, devises et flux à ton goût).")
+            return 0
+        if a.cmd == "generer":
+            config = charger_config(a.config)
+            base = a.config.parent.parent if a.config.exists() else Path.cwd()
+            dossier = Path(config.get("dossier_sortie", "newsletter"))
+            dossier = dossier if dossier.is_absolute() else base / dossier
+            mot = a.mot.read_text(encoding="utf-8").strip() if a.mot else ""
+            hl = json.loads(a.hors_ligne.read_text(encoding="utf-8")) if a.hors_ligne else None
+            jour = dt.date.fromisoformat(a.date) if a.date else None
+            f = generer(config, dossier, jour, mot, hl)
+            print(f"Newsletter prête : {f}")
+            return 0
+        if a.cmd == "planifier":
+            return planifier(a.heure, a.config, a.tous_les_jours, a.retirer, a.oui)
+    except ErreurNewsletter as e_:
+        print(f"Erreur : {e_}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -13,6 +13,23 @@
 - **Un chat qui agit** : écris ou parle (« ajoute une habitude », « passe en bleu »), envoie une photo. Chaque message utilise ton forfait Claude ; la voix ne marche pas sur tous les appareils.
 - **Un graphe de tes notes** (graphify) : Claude retrouve la bonne note sans tout relire, donc il use moins de messages.
 
+## Les modules à la carte (nouveau en 2.0)
+Alfred est maintenant une plateforme : la base (le coffre et ta page) est installée, le reste **tu le choisis**, un module à la fois, et tu peux le retirer.
+Au premier lancement, Alfred te montre un message d'accueil : comment t'en servir, comment il économise tes tokens, et la liste des modules à cocher. Pour chaque module, il te dit ce qu'il fait, ce qu'il installe, ce qu'il coûte, ce qu'il lui faut, sa licence et son auteur.
+
+| Module | Ce qu'il fait | Coût au repos* |
+|---|---|---|
+| Le coffre + le tableau de bord | ta base (toujours là) | inclus |
+| **Studio vidéo** | TikTok/Reels/Shorts du sujet à la publication, analyse de comptes (vidéos à 3x la médiane), rétention seconde par seconde, connexion à l'API Instagram | ~140 tokens |
+| **Newsletter finance** | ta lettre des marchés en HTML chaque matin (indices, actions, taux, devises, actus), archivée, programmable, sans clé | ~130 tokens |
+| **graphify** (autre auteur) | le graphe de tes notes, installé depuis [sa source officielle](https://github.com/Graphify-Labs/graphify) | 0 |
+
+\* Un module inactif ne coûte que sa description (lue à chaque session). Son contenu n'est chargé que quand tu t'en sers.
+
+Les modules d'autres auteurs ne sont jamais copiés ici : Alfred donne leur lien officiel et les installe depuis leur source, seulement avec ton accord.
+
+Dans Claude Code, dis simplement « catalogue », « installe studio-video » ou « retire newsletter-finance ». L'outil derrière : `python .claude/alfred/alfred.py catalogue | infos | installer | retirer | etat | mettre-a-jour`.
+
 ## Il te faut
 - Un ordinateur.
 - **Claude Code** (inclus dans l'abonnement Claude, payant). Claude est réservé aux **18 ans et plus** (conditions d'Anthropic).
@@ -24,9 +41,16 @@
 3. **Écris** : `installe Alfred` et réponds à ses questions (15 minutes).
 
 ## Sécurité
+- Rien n'est installé sans ton accord, un module à la fois ; chaque module est vérifié avant d'être copié, et retirer un module range tes fichiers modifiés dans `90-archives/` au lieu de les effacer.
+- Les clés (API Instagram…) sont rangées hors de ton coffre, dans `~/.alfred/`, et jamais affichées.
 - Tout reste sur ton ordinateur, dans ce dossier.
 - Ne mets jamais de mot de passe, de code ou de numéro de carte dans tes notes.
 - Le code est entièrement lisible ici : rien n'est caché.
+
+## Pour contribuer
+- Tests : `python -m pytest tests` (plateforme, scripts des modules, essai d'installation complet).
+- Avant toute publication : `python outils/verifier_donnees_perso.py` bloque s'il trouve un jeton, un chemin perso, un e-mail, des stats chiffrées ou un terme de ta liste privée (`~/.alfred/donnees-perso.txt`, hors du dépôt).
+- Un module = un dossier `modules/<id>/` (`module.json`, `SKILL.md`, scripts) + une entrée dans `mon-cerveau/.claude/alfred/catalogue.json`.
 
 ## Aller plus loin
 Tu veux qu'on l'installe et qu'on le règle ensemble sur ta vie ? Écris **« KIT »** en message privé à **CashClair** sur TikTok ou Instagram.

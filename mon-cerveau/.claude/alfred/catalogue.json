@@ -1,0 +1,96 @@
+{
+  "version": "2.0.0",
+  "source_catalogue": {"depot": "alfred-051/alfred", "ref": "main", "dossier": "mon-cerveau/.claude/alfred"},
+  "modules": [
+    {
+      "id": "coffre",
+      "nom": "Le coffre (deuxième cerveau)",
+      "type": "base",
+      "version": "2.0.0",
+      "resume": "Tes dossiers, notes et routines : /capture, /tri-inbox, /revue-hebdo, /programme-semaine.",
+      "description": "La base d'Alfred : un coffre rangé (inbox, projets, domaines, ressources, journal, programmes, archives), le CLAUDE.md qui dit à Claude qui tu es et comment travailler avec toi, et 6 commandes. Toujours là.",
+      "installe": ["les dossiers 00 à 90, CLAUDE.md, .claude/skills (capture, tri-inbox, revue-hebdo, programme-semaine, installer-alfred, mettre-a-jour-alfred, alfred), .claude/hooks"],
+      "auteur": "Alfred (alfred-051)",
+      "licence": "MIT",
+      "lien": "https://github.com/alfred-051/alfred",
+      "tokens": {"repos": 560, "usage": 3000},
+      "taille_ko": 60
+    },
+    {
+      "id": "tableau-de-bord",
+      "nom": "Le tableau de bord Alfred",
+      "type": "base",
+      "version": "2.0.0",
+      "resume": "Ta page perso : tâches, habitudes, courbes, agenda, chat qui agit, voix, mode 3D.",
+      "description": "Une page Claude (artefact) remplie pendant l'installation, aux couleurs que tu choisis, mise à jour automatiquement quand tes notes changent. Chaque message envoyé dans la page utilise ton forfait Claude.",
+      "installe": ["alfred/ (modèle de page, synchro, pilote automatique)"],
+      "auteur": "Alfred (alfred-051)",
+      "licence": "MIT",
+      "lien": "https://github.com/alfred-051/alfred",
+      "tokens": {"repos": 0, "usage": 0},
+      "taille_ko": 154
+    },
+    {
+      "id": "graphify",
+      "nom": "graphify (le graphe de tes notes)",
+      "type": "externe",
+      "version": "officielle",
+      "resume": "Une carte de tes notes : Claude retrouve la bonne note sans tout relire, donc il use moins de tokens.",
+      "description": "Outil d'un autre auteur (Graphify Labs), installé depuis sa source officielle (PyPI, paquet « graphifyy » avec deux y). Alfred l'utilise en ligne de commande (graphify explain, graphify path) : aucun skill n'est ajouté, donc rien n'est lu à chaque session. Le graphe se met à jour tout seul à la fin de chaque session (hook). Alfred n'en copie aucun fichier.",
+      "installe": ["le paquet Python graphifyy (commande graphify)", "le dossier graphify-out/ de ton coffre (le graphe)"],
+      "auteur": "Graphify Labs",
+      "licence": "Apache-2.0",
+      "lien": "https://github.com/Graphify-Labs/graphify",
+      "source": {
+        "installer": [["{python}", "-m", "pip", "install", "--upgrade", "graphifyy"]],
+        "retirer": [["{python}", "-m", "pip", "uninstall", "-y", "graphifyy"]]
+      },
+      "prerequis": [
+        {"nom": "Python 3.10 ou plus", "pourquoi": "pour installer le paquet", "aide": "python.org/downloads (cocher « Add Python to PATH »)"}
+      ],
+      "premier_pas": "construis le graphe : PY .claude/graphify/update.py prepare (voir l'étape 6 de installer-alfred).",
+      "tokens": {"repos": 0, "usage": 0},
+      "taille_ko": 0
+    },
+    {
+      "id": "studio-video",
+      "nom": "Studio vidéo (TikTok, Reels, Shorts)",
+      "type": "module",
+      "version": "1.0.0",
+      "resume": "Du sujet à la publication + analyse de comptes (médiane, vidéos à 3x) et rétention seconde par seconde.",
+      "description": "Tout le savoir appris en vrai pour des vidéos courtes verticales : 10 règles appuyées sur des études, sujet, hooks, script, voix, montage (motion design, 3D), son, prédiction étape par étape, publication. Avec du code : analyser un compte avec yt-dlp (vues, médiane, vidéos à 3x la médiane), une grille de rétention seconde par seconde à remplir depuis tes captures TikTok Studio / Instagram, et un assistant API Meta (connexion expliquée pas à pas, jeton gardé hors du coffre, stats des Reels, publication d'un Reel seulement après ton oui). Plus une liste de comptes de référence à étudier.",
+      "installe": [".claude/skills/studio-video/ : SKILL.md, references/ (montage, comptes de référence), scripts/ (analyser_compte.py, grille_retention.py, meta_connexion.py)"],
+      "auteur": "Alfred (alfred-051)",
+      "licence": "MIT",
+      "lien": "https://github.com/alfred-051/alfred/tree/main/modules/studio-video",
+      "source": {"depot": "alfred-051/alfred", "ref": "main", "dossier": "modules/studio-video"},
+      "prerequis": [
+        {"nom": "yt-dlp", "pourquoi": "lire les vues des comptes", "module_python": "yt_dlp", "pip": "yt-dlp"},
+        {"nom": "ffmpeg", "pourquoi": "couper, mixer, exporter", "commande": "ffmpeg", "optionnel": true, "aide": "winget install Gyan.FFmpeg (Windows) · brew install ffmpeg (Mac)"},
+        {"nom": "Node.js", "pourquoi": "montage motion design avec Remotion", "commande": "node", "optionnel": true, "aide": "nodejs.org"},
+        {"nom": "Blender", "pourquoi": "3D réaliste", "commande": "blender", "optionnel": true, "aide": "blender.org/download"},
+        {"nom": "Compte Instagram pro + app Meta", "pourquoi": "stats et publication par l'API", "optionnel": true, "aide": "python .claude/skills/studio-video/scripts/meta_connexion.py guide"}
+      ],
+      "premier_pas": "dis « analyse mon compte » avec le lien de ton compte, ou « trouve un sujet de vidéo ».",
+      "tokens": {"repos": 144, "usage": 2304},
+      "taille_ko": 43
+    },
+    {
+      "id": "newsletter-finance",
+      "nom": "Newsletter finance",
+      "type": "module",
+      "version": "1.0.0",
+      "resume": "Ta lettre des marchés en HTML : indices, actions, taux, devises, actus (hausses ET baisses), archivée et programmable.",
+      "description": "Un vrai programme, pas un simple prompt : il récupère les marchés sans clé ni abonnement (Yahoo Finance, Banque centrale européenne), les actualités par flux RSS (géopolitique citée avec sa source, hausses et baisses), génère une page HTML soignée (clair et sombre, lisible sur téléphone), l'archive chaque jour et peut se programmer (Planificateur de tâches Windows ou cron). La tâche programmée n'utilise pas Claude : zéro token. Jamais de conseil d'achat : chaque numéro porte « Pas un conseil en investissement ».",
+      "installe": [".claude/skills/newsletter-finance/ : SKILL.md, modele.html, scripts/ (marches.py, actus.py, newsletter.py)", "à l'usage : newsletter/ dans ton coffre (config.json, numéros archivés)"],
+      "auteur": "Alfred (alfred-051)",
+      "licence": "MIT",
+      "lien": "https://github.com/alfred-051/alfred/tree/main/modules/newsletter-finance",
+      "source": {"depot": "alfred-051/alfred", "ref": "main", "dossier": "modules/newsletter-finance"},
+      "prerequis": [],
+      "premier_pas": "dis « fais ma newsletter » : je crée la config avec toi puis le premier numéro.",
+      "tokens": {"repos": 127, "usage": 641},
+      "taille_ko": 33
+    }
+  ]
+}

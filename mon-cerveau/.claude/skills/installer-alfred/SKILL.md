@@ -107,7 +107,7 @@ Enfin : « 3 petites choses que tu veux faire chaque jour ? » (ex. lire 10 minu
 ## Étape 6 : le graphe (la mémoire d'Alfred)
 En une phrase : « Le graphe, c'est la carte de tout ce que tu notes : je retrouve la bonne note sans tout relire, donc je vais plus vite et j'use moins de messages. »
 1. Pas de Python 3 ? Installe-le pour lui : Windows `winget install -e --id Python.Python.3.12` (accepte les accords), Mac `brew install python` ; sinon dis-lui d'aller sur python.org/downloads (cocher « Add Python to PATH ») et reprends ici.
-2. `PY -m pip install --upgrade graphifyy` (deux « y », c'est normal). En cas d'échec : `--user`. Échec encore : dis-le simplement, saute au point 6.
+2. graphify est un module d'un autre auteur (Graphify Labs, licence Apache-2.0) : dis-le en une phrase avec son lien officiel (https://github.com/Graphify-Labs/graphify) et demande son accord. Sur un oui : `PY .claude/alfred/alfred.py installer graphify --oui` (installe le paquet `graphifyy` depuis PyPI et le note dans les modules). En cas d'échec : `PY -m pip install --user graphifyy`. Échec encore ou refus : dis-le simplement, saute au point 6.
 3. `PY .claude/graphify/update.py prepare` : la liste des notes à lire est dans `graphify-out/tmp/uncached.txt`.
 4. Extraction de CHAQUE note listée (toutes, sinon le hook la redemandera) dans `graphify-out/tmp/chunk1.json` au format `{"nodes": [...], "edges": [...]}` :
    - un nœud par note : `{"id": "<chemin en minuscules, tout ce qui n'est pas lettre ou chiffre remplacé par _>", "label": "<nom du fichier ; pour un README.md ou INDEX.md : <dossier>/README.md>", "file_type": "document", "source_file": "<chemin/relatif.md>"}` ;
@@ -146,14 +146,16 @@ Donne-lui le lien (contenu de `alfred/alfred-url.txt`). Ne partage jamais la pag
 4. Préviens : « Chaque message dans ta page utilise ton forfait Claude. »
 
 ## Fin : le mode d'emploi (court)
-« C'est installé, [prénom] ! Ton Alfred en 6 phrases :
+« C'est installé, [prénom] ! Ton Alfred en 7 phrases :
 1. Une idée ? Tape `/capture` + ton idée.
 2. Le dimanche : `/tri-inbox`, puis `/revue-hebdo`, puis `/programme-semaine` (15 min en tout).
 3. Tu as fini un truc ? Dis-le-moi (« j'ai fini les exos de maths ») : je mets à jour tes projets et ta page Alfred.
 4. Tu bloques ? Demande-moi, je connais tout ton système.
 5. Tout est modifiable. Dans ta page : « ajoute une habitude », « crée un projet », « passe en bleu ». Ici : tout le reste.
 6. `/mettre-a-jour-alfred` t'apporte les nouveautés sans rien perdre. Dans Habitudes, « Partager mon Alfred » crée une image sans aucune info privée.
-Premier défi : ce soir, coche une tâche dans ta page Alfred. »
+7. Alfred a des modules en plus (studio vidéo, newsletter finance…) : je te les présente maintenant, tu choisis. »
+Puis lance le skill `alfred` (message d'accueil et choix des modules).
+Premier défi : ce soir, coche une tâche dans ta page Alfred.
 
 ## Règles pendant toute l'installation
 - Jamais de mot de passe, de code ou de numéro de carte : s'il en donne, dis-lui de ne pas les écrire ici et ne les note pas.

@@ -1,0 +1,198 @@
+"""Tests du module newsletter-finance (sans réseau : les sources sont simulées)."""
+import datetime as dt
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from conftest import NEWSLETTER, charger
+
+marches = charger("marches", NEWSLETTER / "marches.py")
+actus = charger("actus", NEWSLETTER / "actus.py")
+nl = charger("newsletter", NEWSLETTER / "newsletter.py")
+
+
+def yahoo_json(prix, closes):
+    return json.dumps({"chart": {"result": [{"meta": {"regularMarketPrice": prix, "currency": "EUR"},
+                                             "indicators": {"quote": [{"close": closes}]}}]}}).encode()
+
+
+BCE_XML = b"""<?xml version="1.0"?><gesmes:Envelope xmlns:gesmes="http://www.gesmes.org/xml/2002-08-01"
+xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref"><Cube><Cube time="2026-12-11">
+<Cube currency="USD" rate="1.0820"/><Cube currency="GBP" rate="0.8350"/></Cube></Cube></gesmes:Envelope>"""
+BCE_CSV = b"KEY,TIME_PERIOD,OBS_VALUE\nx,2026-12-10,3.23\nx,2026-12-11,3.20\n"
+RSS = """<?xml version="1.0"?><rss version="2.0"><channel>
+<item><title>Le CAC 40 chute de 2 % après la Fed</title><link>https://ex.fr/1</link><pubDate>{d}</pubDate></item>
+<item><title>Sanctions contre la Russie : nouveau paquet</title><link>https://ex.fr/2</link><pubDate>{d}</pubDate></item>
+<item><title>Nvidia shares soar to a record</title><link>https://ex.fr/3</link><pubDate>{d}</pubDate></item>
+<item><title>Le CAC 40 chute de 2 % après la Fed</title><link>https://ex.fr/1b</link><pubDate>{d}</pubDate></item>
+<item><title>Recette de la tarte aux pommes</title><link>https://ex.fr/4</link><pubDate>{d}</pubDate></item>
+<item><title>Vieille nouvelle sur les marchés</title><link>https://ex.fr/5</link><pubDate>Mon, 01 Jan 2024 08:00:00 GMT</pubDate></item>
+</channel></rss>"""
+ATOM = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Oil prices drop on OPEC news</title>
+<link href="https://ex.com/a"/><updated>2026-12-12T07:00:00Z</updated></entry></feed>"""
+MAINTENANT = dt.datetime(2026, 12, 12, 9, 0, tzinfo=dt.timezone.utc)
+
+
+def faux_lire(url):
+    if "yahoo" in url:
+        if "BAD" in url:
+            raise OSError("panne")
+        if "%5ETNX" in url:
+            return yahoo_json(4.88, [4.93, 4.88])
+        if "NVDA" in url:
+            return yahoo_json(110, [100, 100])
+        return yahoo_json(97, [100, 100])
+    if "eurofxref" in url:
+        return BCE_XML
+    if "data-api.ecb" in url:
+        return BCE_CSV
+    raise AssertionError(url)
+
+
+CONFIG = {"marches": [{"titre": "Test", "items": [{"nom": "CAC 40", "symbole": "^FCHI"},
+                                                 {"nom": "Nvidia", "symbole": "NVDA"},
+                                                 {"nom": "Cassé", "symbole": "BAD"}]}],
+          "devises": ["USD", "GBP", "XXX"], "taux": True, "flux": [{"nom": "Source A", "url": "a"}]}
+
+
+def test_yahoo_variation():
+    r = marches.yahoo("^FCHI", faux_lire)
+    assert r["valeur"] == 97 and r["variation"] == -3.0
+
+
+def test_collecter_marches_robuste():
+    res = marches.collecter(CONFIG, faux_lire)
+    lignes = {l["nom"]: l for g in res["groupes"] for l in g["lignes"]}
+    assert lignes["Cassé"]["etat"] == "indisponible" and "valeur" not in lignes["Cassé"]
+    assert lignes["EUR/USD"]["valeur"] == 1.082 and "EUR/XXX" not in lignes
+    assert lignes["Taux 10 ans zone euro (AAA)"]["ecart_points"] == pytest.approx(-0.03)
+    assert lignes["Taux 10 ans États-Unis"]["ecart_points"] == pytest.approx(-0.05)
+    assert res["erreurs"] and "Cassé" in res["erreurs"][0]
+    hb = marches.hausses_baisses(res)
+    assert [l["nom"] for l in hb["hausses"]] == ["Nvidia"] and [l["nom"] for l in hb["baisses"]] == ["CAC 40"]
+
+
+def test_actus_classement_doublons_et_age():
+    rss = RSS.format(d="Sat, 12 Dec 2026 07:00:00 GMT").encode()
+    res = actus.collecter([{"nom": "A", "url": "rss"}, {"nom": "B", "url": "atom"}], heures=36,
+                          lire=lambda u: rss if u == "rss" else ATOM, maintenant=MAINTENANT)
+    t = res["themes"]
+    assert [a["titre"] for a in t["baisse"]] == ["Oil prices drop on OPEC news"] or \
+        any("chute" in a["titre"] for a in t["baisse"])
+    assert any("Sanctions" in a["titre"] for a in t["geopolitique"])
+    assert any("Nvidia" in a["titre"] for a in t["hausse"])
+    assert any("tarte" in a["titre"] for a in t["autre"])
+    tous = [a["titre"] for v in t.values() for a in v]
+    assert tous.count("Le CAC 40 chute de 2 % après la Fed") == 1  # doublon retiré
+    assert not any("Vieille" in x for x in tous)  # trop ancienne
+    assert all(a["source"] in ("A", "B") for v in t.values() for a in v)
+
+
+def test_actus_flux_en_panne():
+    def lire(u):
+        raise OSError("down")
+    res = actus.collecter([{"nom": "A", "url": "x"}], lire=lire)
+    assert res["nb"] == 0 and res["erreurs"] == ["A : OSError"]
+
+
+def test_filtre_garder():
+    rss = RSS.format(d="Sat, 12 Dec 2026 07:00:00 GMT").encode()
+    res = actus.collecter([{"nom": "A", "url": "r", "garder": ["geopolitique"]}], lire=lambda u: rss,
+                          maintenant=MAINTENANT)
+    assert res["nb"] == 1 and res["themes"]["geopolitique"]
+
+
+def donnees_hors_ligne():
+    rss = RSS.format(d="Sat, 12 Dec 2026 07:00:00 GMT").encode()
+    return {"marches": marches.collecter(CONFIG, faux_lire),
+            "actus": actus.collecter(CONFIG["flux"], lire=lambda u: rss, maintenant=MAINTENANT)}
+
+
+def test_rendu_html_avec_mention_et_sources(tmp_path):
+    d = donnees_hors_ligne()
+    page = nl.rendre(nl.charger_config(None), d["marches"], d["actus"], dt.date(2026, 12, 12))
+    assert "Pas un conseil en investissement" in page
+    assert "samedi 12 décembre 2026" in page
+    assert "Plus fortes hausses" in page and "Plus fortes baisses" in page
+    assert "— Source A" in page and "https://ex.fr/2" in page
+    assert "indisponible" in page and "−3,00 %" in page
+    assert "<script" not in page
+
+
+def test_echappement_html():
+    d = donnees_hors_ligne()
+    d["actus"]["themes"]["autre"] = [{"titre": "<script>alert(1)</script>", "lien": "javascript:x", "source": "S"}]
+    page = nl.rendre(nl.charger_config(None), d["marches"], d["actus"], dt.date(2026, 12, 12))
+    assert "<script>alert" not in page
+
+
+@pytest.mark.parametrize("mot", ["Achète Nvidia maintenant.", "Il faut vendre l'or.", "Je te recommande ce fonds.",
+                                 "Investis dans le CAC 40."])
+def test_conseil_refuse(mot):
+    d = donnees_hors_ligne()
+    with pytest.raises(nl.ErreurNewsletter, match="interdite"):
+        nl.rendre(nl.charger_config(None), d["marches"], d["actus"], dt.date(2026, 12, 12), mot=mot)
+
+
+def test_mot_factuel_accepte():
+    d = donnees_hors_ligne()
+    page = nl.rendre(nl.charger_config(None), d["marches"], d["actus"], dt.date(2026, 12, 12),
+                     mot="Le CAC 40 a reculé après la Fed, selon Le Monde.")
+    assert "Le mot du jour" in page
+
+
+def test_mention_obligatoire(monkeypatch, tmp_path):
+    faux = tmp_path / "modele.html"
+    faux.write_text("<html>$resume</html>", encoding="utf-8")
+    monkeypatch.setattr(nl, "MODELE", faux)
+    d = donnees_hors_ligne()
+    with pytest.raises(nl.ErreurNewsletter, match="manque"):
+        nl.rendre(nl.charger_config(None), d["marches"], d["actus"], dt.date(2026, 12, 12))
+
+
+def test_generer_et_archiver(tmp_path):
+    d = json.loads(json.dumps(donnees_hors_ligne(), default=str))
+    for j in (11, 12):
+        nl.generer(nl.charger_config(None), tmp_path / "nl", dt.date(2026, 12, j), hors_ligne=d)
+    assert (tmp_path / "nl/2026-12-12.html").exists() and (tmp_path / "nl/donnees/2026-12-11.json").exists()
+    index = (tmp_path / "nl/index.html").read_text(encoding="utf-8")
+    assert index.index("12 décembre") < index.index("11 décembre")
+    assert (tmp_path / "nl/derniere.html").read_text(encoding="utf-8") == \
+        (tmp_path / "nl/2026-12-12.html").read_text(encoding="utf-8")
+
+
+def test_cli_init_et_generer_hors_ligne(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert nl.main(["init"]) == 0
+    (tmp_path / "d.json").write_text(json.dumps(donnees_hors_ligne(), default=str), encoding="utf-8")
+    assert nl.main(["generer", "--hors-ligne", "d.json", "--date", "2026-12-12"]) == 0
+    assert (tmp_path / "newsletter/2026-12-12.html").exists()
+
+
+def test_commande_windows_et_cron(tmp_path):
+    cmd = nl.commande_planification("07:30", tmp_path / "newsletter.py", tmp_path / "newsletter/config.json",
+                                    False, systeme="Windows", python="py")
+    assert cmd[:3] == ["schtasks", "/Create", "/SC"] and "MON,TUE,WED,THU,FRI" in cmd and "07:30" in cmd
+    cron = nl.commande_planification("07:05", tmp_path / "n.py", tmp_path / "newsletter/config.json", True,
+                                     systeme="Linux", python="python3")
+    assert cron.startswith("5 7 * * * ") and nl.MARQUEUR_CRON in cron
+    with pytest.raises(nl.ErreurNewsletter):
+        nl.commande_planification("25:00", tmp_path, tmp_path, False, systeme="Linux")
+
+
+def test_planifier_demande_accord_puis_lance(tmp_path, capsys):
+    appels = []
+
+    def lancer(cmd, **k):
+        appels.append((cmd, k.get("input")))
+        return SimpleNamespace(returncode=0, stdout="0 6 * * * autre tache\n", stderr="")
+    conf = tmp_path / "newsletter/config.json"
+    assert nl.planifier("07:30", conf, False, False, oui=False, systeme="Windows", lancer=lancer) == 3
+    assert not appels
+    assert nl.planifier("07:30", conf, False, False, oui=True, systeme="Windows", lancer=lancer) == 0
+    assert appels[0][0][0] == "schtasks"
+    appels.clear()
+    assert nl.planifier("07:30", conf, False, False, oui=True, systeme="Linux", lancer=lancer) == 0
+    nouveau = appels[-1][1]
+    assert "autre tache" in nouveau and nl.MARQUEUR_CRON in nouveau

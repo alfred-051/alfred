@@ -35,3 +35,14 @@ try:
         print('\n=== Graphe ===\n' + out)
 except Exception:
     pass
+
+# Modules à la carte : proposer l'accueil tant qu'il n'a pas été montré.
+try:
+    import json
+    etat_modules = root / '.claude' / 'alfred' / 'etat.json'
+    etat = json.loads(etat_modules.read_text(encoding='utf-8')) if etat_modules.exists() else {}
+    if not etat.get('accueil'):
+        print("\n=== Accueil Alfred à montrer ===")
+        print("Lance le skill alfred : message d'accueil, gestion des tokens, choix des modules.")
+except Exception:
+    pass

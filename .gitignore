@@ -5,3 +5,6 @@ __pycache__/
 *.env
 .DS_Store
 Thumbs.db
+.pytest_cache/
+.claude/alfred/etat.json
+newsletter/
