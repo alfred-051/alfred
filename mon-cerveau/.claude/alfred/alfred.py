@@ -156,8 +156,12 @@ class Alfred:
     def lignes_prerequis(self, m: dict) -> list[str]:
         lignes = []
         for p in m.get("prerequis", []):
-            ok = self.prerequis_ok(p)
-            etiquette = "ok" if ok else ("optionnel, absent" if p.get("optionnel") else "MANQUANT")
+            verifiable = "commande" in p or "module_python" in p
+            ok = verifiable and self.prerequis_ok(p)
+            if not verifiable:
+                etiquette = "à faire toi-même" + (", optionnel" if p.get("optionnel") else "")
+            else:
+                etiquette = "ok" if ok else ("optionnel, absent" if p.get("optionnel") else "MANQUANT")
             ligne = f"  - {p['nom']} [{etiquette}] : {p.get('pourquoi', '')}".rstrip(" :")
             if not ok:
                 if "pip" in p:

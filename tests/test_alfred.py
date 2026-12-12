@@ -53,6 +53,9 @@ def test_commande_catalogue_et_infos(alfred_mod, coffre):
     out.truncate(0)
     alf.cmd_infos("graphify")
     assert "Graphify-Labs/graphify" in out.getvalue() and "ne le copie pas" in out.getvalue()
+    out.truncate(0)
+    alf.cmd_infos("studio-video")
+    assert "Compte Instagram pro + app Meta [à faire toi-même, optionnel]" in out.getvalue()
 
 
 def test_module_inconnu(alfred_mod, coffre):
