@@ -16,7 +16,7 @@ Tu installes le deuxième cerveau d'une personne qui débute (souvent jeune) et 
 - Vérifie que l'arborescence complète existe et crée sans rien demander ce qui manque (avec un `INDEX.md` vide pour 10, 20 et 30) : `00-inbox/`, `10-projets/`, `20-domaines/`, `30-ressources/`, `40-journal/`, `50-programmes/`, `90-archives/`, `alfred/`, `.claude/skills/`, `.claude/hooks/`, `.claude/graphify/`.
 - Commande Python : essaie `python3 --version`, puis `py --version`, puis `python --version` (sous Windows, `python3` peut ouvrir le Microsoft Store : ignore-le s'il ne renvoie pas « Python 3 »). Retiens-la : c'est **PY** pour la suite. Pas de Python 3 : continue (seule l'étape 4 en a besoin) et installe-le à l'étape 4.
 - Date du jour et semaine ISO : `date +%F` et `date +%G-W%V`.
-- Lis `.claude/alfred/catalogue.json` : les modules en plus sont les entrées `"type": "module"` (nom, `resume`, `tokens.repos`). Tu les listes dans la question 11.
+- Lis `.claude/alfred/catalogue.json` : les modules en plus sont les entrées `"type": "module"` (nom, `resume`, `tokens.repos`). Tu les listes dans la partie « En plus » du grand message.
 - Regarde quels outils tu as : l'outil `Artifact` (pages Claude), `ArtifactData` (sa base de données), le connecteur Google Agenda (outils `list_events` / `create_event`). Ne pose la question de l'agenda que s'il est connecté.
 
 ## Étape 1 : le grand message (tout expliquer, tout demander)
@@ -40,15 +40,19 @@ Pour ça, réponds à tout ça **en un seul message**, en vrac, comme tu parles.
 8. **Ta couleur** : rouge, bleu, vert néon, or ou autre ? Fond sombre ou clair ?
 9. **Le graphe** utilise graphify, un outil gratuit d'un autre auteur (Graphify Labs, licence Apache-2.0, https://github.com/Graphify-Labs/graphify). Je l'installe ? (oui / non)
 [seulement si le connecteur Google Agenda est connecté :] 10. Je mets tes contrôles et rendez-vous dans ton Google Agenda, avec un rappel 30 min avant ? (oui / non)
-11. **Des modules en plus** (gratuits, tu peux les retirer quand tu veux). Lesquels je t'installe ? (leurs noms, « tous » ou « aucun »)
+
+**En plus : des installations d'Alfred pour ton quotidien** (gratuites, tu les ajoutes ou les retires quand tu veux) :
 [une ligne par module du catalogue : - **<nom>** : <resume> (~<tokens.repos> tokens par session)]
+Une te plaît ? Écris juste son nom dans ta réponse, je l'installe à la fin. Sinon, plus tard, dis « catalogue ».
+
+**Rien n'est figé** : tout se personnalise, maintenant ou quand tu veux. Tes couleurs, tes projets, tes habitudes, tes installations, ma façon de te parler : dis-moi ce que tu veux changer et je le fais.
 
 Ensuite je m'occupe de tout, ça prend quelques minutes. »
 
 ## Étape 2 : lire ses réponses et compléter
 1. Écris ses réponses, rangées par question, dans `alfred/installation-reponses.md` (sert à reprendre si l'installation est coupée). Rien de secret dedans.
 2. **Indispensable** : son prénom et au moins un projet avec son petit pas. S'il en manque, ou si un petit pas est flou (« réviser »), redemande en UN message court, 3 questions au maximum, avec un exemple (« exercices 12 à 15 page 84 »). Une seule relance : ce qui manque encore prend une valeur par défaut.
-3. **Valeurs par défaut** pour le reste, sans redemander : couleur bleu sur fond sombre, style court et direct, français, pas d'habitude ni de domaine inventés (mets seulement ce qu'il a dit), graphify non installé s'il n'a pas dit oui, aucun module s'il n'en a nommé aucun.
+3. **Valeurs par défaut** pour le reste, sans redemander : couleur bleu sur fond sombre, style court et direct, français, pas d'habitude ni de domaine inventés (mets seulement ce qu'il a dit), graphify non installé s'il n'a pas dit oui, aucune installation en plus s'il n'en a nommé aucune.
 4. Ne recopie jamais un mot de passe, un code ou un numéro de carte : s'il en donne, dis-lui de ne pas les écrire ici.
 
 ## Étape 3 : tout installer d'un coup
@@ -158,7 +162,7 @@ Donne-lui le lien (contenu de `alfred/alfred-url.txt`). Ne partage jamais la pag
 5. Tout est modifiable. Dans ta page : « ajoute une habitude », « crée un projet », « passe en bleu ». Ici : tout le reste.
 6. `/mettre-a-jour-alfred` t'apporte les nouveautés sans rien perdre. Dans Habitudes, « Partager mon Alfred » crée une image sans aucune info privée.
 7. Des modules en plus ? Dis « catalogue » : je te les montre, tu ajoutes ou retires ce que tu veux. »
-Puis **les modules choisis à la question 11** (son choix vaut accord, seulement pour les modules qu'il a nommés ou pour « tous ») : pour chacun, `PY .claude/alfred/alfred.py installer <id> --oui`, puis dis en une ligne ce qu'il apporte, le premier pas affiché et les prérequis qui manquent (donne la commande, ne l'installe que s'il le demande). Enfin `PY .claude/alfred/alfred.py accueil --fait` (même s'il n'a rien choisi) : l'accueil des modules ne se réaffichera pas.
+Puis **les installations en plus qu'il a nommées dans sa réponse** (son choix vaut accord, seulement pour celles qu'il a nommées ou pour « toutes ») : pour chacun, `PY .claude/alfred/alfred.py installer <id> --oui`, puis dis en une ligne ce qu'il apporte, le premier pas affiché et les prérequis qui manquent (donne la commande, ne l'installe que s'il le demande). Enfin `PY .claude/alfred/alfred.py accueil --fait` (même s'il n'a rien nommé) : l'accueil des modules ne se réaffichera pas.
 Premier défi : ce soir, coche une tâche dans ta page Alfred.
 
 ## Règles pendant toute l'installation
