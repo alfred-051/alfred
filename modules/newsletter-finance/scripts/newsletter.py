@@ -79,6 +79,7 @@ CONFIG_DEFAUT = {
     ],
     "actus_par_theme": 4,
     "actus_heures": 36,
+    "theme": "clair",
 }
 
 
@@ -100,10 +101,35 @@ def variation_fr(v) -> str:
     return f"{signe}{nombre_fr(abs(v))} %"
 
 
-def classe(v) -> str:
+PALETTES = {
+    # clair : fond blanc, titres bleus (par défaut) ; sombre : bleu nuit et or.
+    "clair": {"schema": "light", "fond": "#f1f5f9", "carte": "#ffffff", "texte": "#0f172a", "doux": "#64748b",
+              "ligne": "#e2e8f0", "accent": "#1d4ed8", "hausse": "#15803d", "baisse": "#b91c1c"},
+    "sombre": {"schema": "dark", "fond": "#0f172a", "carte": "#1e293b", "texte": "#e5e7eb", "doux": "#94a3b8",
+               "ligne": "#334155", "accent": "#e5c35a", "hausse": "#4ade80", "baisse": "#f87171"},
+}
+
+
+def palette(config: dict) -> dict:
+    """"theme" : "clair", "sombre", ou un dict de couleurs qui complète le thème clair."""
+    t = config.get("theme", "clair")
+    if isinstance(t, dict):
+        base = dict(PALETTES.get(t.get("base", "clair"), PALETTES["clair"]))
+        base.update({k: v for k, v in t.items() if k in base and re.fullmatch(r"#[0-9a-fA-F]{3,8}|light|dark", str(v))})
+        return base
+    return dict(PALETTES.get(t, PALETTES["clair"]))
+
+
+def couleur(v, P: dict) -> str:
     if not isinstance(v, (int, float)) or v == 0:
-        return "neutre"
-    return "hausse" if v > 0 else "baisse"
+        return P["doux"]
+    return P["hausse"] if v > 0 else P["baisse"]
+
+
+def fleche(v) -> str:
+    if not isinstance(v, (int, float)) or v == 0:
+        return ""
+    return "▲ " if v > 0 else "▼ "
 
 
 def date_fr(d: dt.date) -> str:
@@ -123,7 +149,9 @@ def verifier_sans_conseil(texte: str) -> None:
                                "Décris ce qui s'est passé, ne dis jamais quoi faire.")
 
 
-def bloc_marches(donnees: dict) -> str:
+def bloc_marches(donnees: dict, P: dict) -> str:
+    td = f'style="border-top:1px solid {P["ligne"]};padding:5px 4px"'
+    tdn = f'align="right" style="border-top:1px solid {P["ligne"]};padding:5px 4px;white-space:nowrap"'
     parts = []
     for g in donnees["groupes"]:
         if not g["lignes"]:
@@ -131,50 +159,65 @@ def bloc_marches(donnees: dict) -> str:
         lignes = []
         for l in g["lignes"]:
             if l.get("etat") != "ok":
-                lignes.append(f'<tr><td>{e(l["nom"])}</td><td class="num">indisponible</td><td></td></tr>')
+                lignes.append(f'<tr><td {td}>{e(l["nom"])}</td><td {tdn}>indisponible</td><td {tdn}></td><td {tdn}></td></tr>')
                 continue
+            prec = ""
             if l.get("unite") == "%":
-                val = f"{nombre_fr(l['valeur'], 2)} %"
+                val = f"{nombre_fr(l['valeur'], 2)} %"
                 if l.get("ecart_points") is not None:
-                    var = f"{'+' if l['ecart_points'] >= 0 else '−'}{nombre_fr(abs(l['ecart_points']), 2)} pt"
-                    cl = classe(l["ecart_points"])
+                    pb = l["ecart_points"] * 100
+                    var = f"{fleche(pb)}{'+' if pb > 0 else ('−' if pb < 0 else '')}{nombre_fr(abs(pb), 1)} pb"
+                    cl = couleur(pb, P)
+                    prec = f"{nombre_fr(l['valeur'] - l['ecart_points'], 2)} %"
                 else:
-                    var, cl = variation_fr(l.get("variation")), classe(l.get("variation"))
+                    var, cl = variation_fr(l.get("variation")), couleur(l.get("variation"), P)
             else:
                 dec = 4 if l["valeur"] < 10 else 2
-                val = nombre_fr(l["valeur"], dec) + (f" {e(l.get('devise'))}" if l.get("devise") else "")
-                var, cl = variation_fr(l.get("variation")), classe(l.get("variation"))
-            lignes.append(f'<tr><td>{e(l["nom"])}</td><td class="num">{val}</td>'
-                          f'<td class="num {cl}">{var}</td></tr>')
-        parts.append(f'<h3>{e(g["titre"])}</h3><table>{"".join(lignes)}</table>')
+                dev = f" {e(l.get('devise'))}" if l.get("devise") else ""
+                val = nombre_fr(l["valeur"], dec) + dev
+                if isinstance(l.get("precedent"), (int, float)):
+                    prec = nombre_fr(l["precedent"], dec) + dev
+                var = fleche(l.get("variation")) + variation_fr(l.get("variation"))
+                cl = couleur(l.get("variation"), P)
+            lignes.append(f'<tr><td {td}>{e(l["nom"])}</td><td {tdn}>{val}</td><td {tdn}>{prec}</td>'
+                          f'<td align="right" style="border-top:1px solid {P["ligne"]};padding:5px 4px;white-space:nowrap;'
+                          f'color:{cl}">{var}</td></tr>')
+        entete = (f'<tr style="color:{P["doux"]};font-size:12px"><td style="padding:4px">{e(g["titre"])}</td>'
+                  f'<td align="right" style="padding:4px">Dernier</td><td align="right" style="padding:4px">Veille</td>'
+                  f'<td align="right" style="padding:4px">Var.</td></tr>')
+        parts.append(f'<table width="100%" role="presentation" cellpadding="0" cellspacing="0" border="0" '
+                     f'style="font-size:14px;color:{P["texte"]};margin-bottom:10px">{entete}{"".join(lignes)}</table>')
     return "\n".join(parts)
 
 
-def bloc_mouvements(hb: dict) -> str:
+def bloc_mouvements(hb: dict, P: dict) -> str:
     def liste(items):
         if not items:
-            return "<li>aucune</li>"
-        return "".join(f'<li><b>{e(l["nom"])}</b> <span class="{classe(l["variation"])}">'
-                       f'{variation_fr(l["variation"])}</span></li>' for l in items)
-    return (f'<div class="colonnes"><div><h3 class="hausse">Plus fortes hausses</h3><ul>{liste(hb["hausses"])}</ul></div>'
-            f'<div><h3 class="baisse">Plus fortes baisses</h3><ul>{liste(hb["baisses"])}</ul></div></div>')
+            return "aucune"
+        return "<br>".join(f'• <b>{e(l["nom"])}</b> <span style="color:{couleur(l["variation"], P)}">'
+                           f'{fleche(l["variation"])}{variation_fr(l["variation"])}</span>' for l in items)
+    return (f'<table width="100%" role="presentation" cellpadding="0" cellspacing="0" border="0" style="color:{P["texte"]}">'
+            f'<tr><td valign="top" width="50%" style="padding-right:8px"><div style="color:{P["hausse"]};font-weight:bold;'
+            f'font-size:13px">Plus fortes hausses</div>{liste(hb["hausses"])}</td>'
+            f'<td valign="top" width="50%"><div style="color:{P["baisse"]};font-weight:bold;font-size:13px">'
+            f'Plus fortes baisses</div>{liste(hb["baisses"])}</td></tr></table>')
 
 
 TITRES_THEMES = {"geopolitique": "Géopolitique", "hausse": "Ce qui monte", "baisse": "Ce qui baisse",
                  "marches": "Marchés et entreprises", "autre": "Autres actualités"}
 
 
-def bloc_actus(a: dict) -> str:
+def bloc_actus(a: dict, P: dict) -> str:
     parts = []
     for theme, titre in TITRES_THEMES.items():
         arts = a["themes"].get(theme) or []
         if not arts:
             continue
-        items = "".join(
-            f'<li><a href="{e(x["lien"])}">{e(x["titre"])}</a> <span class="source">— {e(x["source"])}</span></li>'
-            for x in arts)
-        parts.append(f"<h3>{titre}</h3><ul class=\"actus\">{items}</ul>")
-    return "\n".join(parts) or "<p>Aucune actualité récupérée aujourd'hui.</p>"
+        items = "<br>".join(
+            f'• <a href="{e(x["lien"])}" style="color:{P["texte"]};text-decoration:underline">{e(x["titre"])}</a> '
+            f'<span style="color:{P["doux"]};font-size:13px">— {e(x["source"])}</span>' for x in arts)
+        parts.append(f'<div style="font-weight:bold;padding-top:8px">{titre}</div><div>{items}</div>')
+    return "\n".join(parts) or "Aucune actualité récupérée aujourd'hui."
 
 
 def resume_auto(donnees: dict, hb: dict) -> str:
@@ -196,17 +239,22 @@ def rendre(config: dict, donnees_marches: dict, donnees_actus: dict, jour: dt.da
     if mot:
         verifier_sans_conseil(mot)
     hb = marches.hausses_baisses(donnees_marches)
+    P = palette(config)
     sources = sorted({l["source"] for g in donnees_marches["groupes"] for l in g["lignes"]} |
                      {f["nom"] for f in config.get("flux", [])})
     modele = Template(MODELE.read_text(encoding="utf-8"))
     page = modele.safe_substitute(
+        **P,
         titre=e(config.get("titre", "Ma lettre des marchés")),
         date=e(date_fr(jour)),
         resume=e(resume_auto(donnees_marches, hb)),
-        mot=f'<section class="mot"><h2>Le mot du jour</h2><p>{e(mot)}</p></section>' if mot else "",
-        marches=bloc_marches(donnees_marches),
-        mouvements=bloc_mouvements(hb),
-        actus=bloc_actus(donnees_actus),
+        mot=(f'<tr><td bgcolor="{P["carte"]}" style="background-color:{P["carte"]};padding:12px 18px;'
+             f'border-left:4px solid {P["accent"]}"><div style="color:{P["accent"]};font-weight:bold">💬 Le mot du jour'
+             f'</div><div style="padding-top:4px">{e(mot)}</div></td></tr>'
+             '<tr><td height="10" style="line-height:10px;font-size:10px">&nbsp;</td></tr>') if mot else "",
+        marches=bloc_marches(donnees_marches, P),
+        mouvements=bloc_mouvements(hb, P),
+        actus=bloc_actus(donnees_actus, P),
         sources=e(", ".join(sources)),
         avertissement=e(AVERTISSEMENT),
         erreurs=e(" · ".join(donnees_marches.get("erreurs", []) + donnees_actus.get("erreurs", []))),

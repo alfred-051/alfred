@@ -282,3 +282,25 @@ def test_planifier_avec_envoi(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("ALFRED_MAIL_ENV", str(tmp_path / "rien.env"))
     with pytest.raises(nl.ErreurNewsletter, match="mail-configurer"):
         nl.planifier("07:30", cfg, False, False, True, "Windows", lancer=None, envoyer=True)
+
+
+def test_yahoo_contrat_a_terme_prend_la_cloture_officielle():
+    # Cas réel Brent (11/12) : dernier échange 83,04 mais clôture du jour 84,77, veille 90,18 → −6,00 %.
+    jour = 1797026373  # 11/12 21:59 UTC
+    corps = json.dumps({"chart": {"result": [{
+        "meta": {"regularMarketPrice": 83.04, "regularMarketTime": jour, "currency": "USD"},
+        "timestamp": [jour - 2 * 86400, jour - 86400, jour - 3600, jour + 2 * 86400],
+        "indicators": {"quote": [{"close": [89.70, 90.18, 84.77, None]}]}}]}}).encode()
+    r = marches.yahoo("BZ=F", lambda url: corps)
+    assert r["valeur"] == 84.77 and r["precedent"] == 90.18 and r["variation"] == -6.0
+
+
+def test_mail_en_styles_en_ligne_et_themes():
+    d = donnees_hors_ligne()
+    clair = nl.rendre(nl.charger_config(None), d["marches"], d["actus"], dt.date(2026, 12, 12))
+    assert "<style" not in clair and "var(--" not in clair and "${" not in clair  # Gmail ignore <style> et les variables
+    assert "#ffffff" in clair and "#1d4ed8" in clair  # par défaut : fond blanc, titres bleus
+    sombre = nl.rendre(dict(nl.charger_config(None), theme="sombre"), d["marches"], d["actus"], dt.date(2026, 12, 12))
+    assert "#0f172a" in sombre and "#e5c35a" in sombre
+    perso = nl.palette({"theme": {"accent": "#ff0000", "fond": "pas une couleur"}})
+    assert perso["accent"] == "#ff0000" and perso["fond"] == nl.PALETTES["clair"]["fond"]

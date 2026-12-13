@@ -3,73 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="${schema}">
 <title>$titre — $date</title>
-<style>
-  :root { --fond:#f6f4ef; --carte:#ffffff; --encre:#1d1d1f; --doux:#6b6b70; --ligne:#e6e2d9;
-          --or:#b8860b; --hausse:#0f7b3f; --baisse:#c0392b; }
-  @media (prefers-color-scheme: dark) {
-    :root { --fond:#121214; --carte:#1c1c1f; --encre:#f2f2f2; --doux:#a1a1a6; --ligne:#2c2c30;
-            --or:#ffc83d; --hausse:#3ddc84; --baisse:#ff6b5b; }
-  }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--fond); color:var(--encre);
-         font:16px/1.55 -apple-system, "Segoe UI", Roboto, system-ui, sans-serif; }
-  main { max-width:680px; margin:0 auto; padding:28px 18px 48px; }
-  header { border-bottom:3px solid var(--or); padding-bottom:14px; margin-bottom:22px; }
-  header h1 { margin:0; font-size:26px; letter-spacing:-.3px; }
-  header .date { color:var(--doux); text-transform:capitalize; }
-  section { background:var(--carte); border:1px solid var(--ligne); border-radius:14px; padding:18px 20px; margin:16px 0; }
-  h2 { margin:0 0 10px; font-size:18px; color:var(--or); }
-  h3 { margin:16px 0 6px; font-size:15px; }
-  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-  td { padding:6px 0; border-bottom:1px solid var(--ligne); }
-  tr:last-child td { border-bottom:0; }
-  .num { text-align:right; white-space:nowrap; }
-  .hausse { color:var(--hausse); } .baisse { color:var(--baisse); } .neutre { color:var(--doux); }
-  .colonnes { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media (max-width:520px) { .colonnes { grid-template-columns:1fr; } }
-  ul { margin:0; padding-left:18px; } li { margin:5px 0; }
-  a { color:inherit; text-decoration-color:var(--or); }
-  .source { color:var(--doux); font-size:13px; }
-  .resume { font-size:17px; }
-  footer { color:var(--doux); font-size:13px; margin-top:24px; }
-  .avertissement { border-left:3px solid var(--or); padding-left:10px; }
-</style>
 </head>
-<body>
-<main>
-  <header>
-    <h1>$titre</h1>
-    <div class="date">$date</div>
-  </header>
+<body style="margin:0;padding:0;background-color:${fond}">
+<!-- Mise en page « mail » : tableaux et styles en ligne, pour que Gmail, Outlook et le téléphone l'affichent pareil.
+     Couleurs : réglage "theme" de newsletter/config.json ("clair", "sombre", ou tes propres couleurs). -->
+<table width="100%" bgcolor="${fond}" style="background-color:${fond}" cellpadding="0" cellspacing="0" border="0" role="presentation"><tr><td align="center" style="padding:12px">
+<table width="600" bgcolor="${fond}" style="background-color:${fond};max-width:600px;width:100%;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:${texte}" cellpadding="0" cellspacing="0" border="0" role="presentation">
 
-  <section>
-    <h2>En bref</h2>
-    <p class="resume">$resume</p>
-  </section>
+<tr><td bgcolor="${carte}" style="background-color:${carte};padding:16px 18px;border-bottom:3px solid ${accent};border-radius:8px 8px 0 0">
+<div style="color:${accent};font-size:21px;font-weight:bold">☀️ $titre</div>
+<div style="color:${doux};font-size:13px;padding-top:2px">$date</div>
+<div style="color:${texte};padding-top:8px">$resume</div>
+</td></tr>
+<tr><td height="10" style="line-height:10px;font-size:10px">&nbsp;</td></tr>
 
-  $mot
+$mot
 
-  <section>
-    <h2>Hausses et baisses</h2>
-    $mouvements
-  </section>
+<tr><td bgcolor="${carte}" style="background-color:${carte};padding:12px 18px;border-left:4px solid ${accent}">
+<div style="color:${accent};font-weight:bold;padding-bottom:6px">📈 Hausses et baisses</div>
+$mouvements
+</td></tr>
+<tr><td height="10" style="line-height:10px;font-size:10px">&nbsp;</td></tr>
 
-  <section>
-    <h2>Les marchés</h2>
-    $marches
-  </section>
+<tr><td bgcolor="${carte}" style="background-color:${carte};padding:12px 18px">
+<div style="color:${accent};font-weight:bold;padding-bottom:6px">📊 Les marchés</div>
+$marches
+</td></tr>
+<tr><td height="10" style="line-height:10px;font-size:10px">&nbsp;</td></tr>
 
-  <section>
-    <h2>L'actualité</h2>
-    $actus
-  </section>
+<tr><td bgcolor="${carte}" style="background-color:${carte};padding:12px 18px">
+<div style="color:${accent};font-weight:bold;padding-bottom:6px">📰 L'actualité</div>
+$actus
+</td></tr>
+<tr><td height="10" style="line-height:10px;font-size:10px">&nbsp;</td></tr>
 
-  <footer>
-    <p class="avertissement"><b>$avertissement</b></p>
-    <p>Sources : $sources. Les titres sont cités tels quels, avec leur source ; les cours peuvent avoir un léger décalage.</p>
-    <p>$erreurs</p>
-  </footer>
-</main>
+<tr><td bgcolor="${carte}" style="background-color:${carte};padding:12px 18px;font-size:12px;color:${doux};border-radius:0 0 8px 8px">
+<div style="color:${accent};font-weight:bold;font-size:14px;padding-bottom:4px">Sources</div>
+$sources. Les titres sont cités tels quels, avec leur source ; les cours peuvent avoir un léger décalage.
+<div style="padding-top:6px">$erreurs</div>
+<div style="padding-top:8px;color:${texte};font-weight:bold">$avertissement</div>
+</td></tr>
+
+</table></td></tr></table>
 </body>
 </html>

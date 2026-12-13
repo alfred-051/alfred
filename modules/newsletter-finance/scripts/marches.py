@@ -6,6 +6,7 @@ Chaque ligne indique sa source et si la valeur est « ok » ou « indisponible �
 from __future__ import annotations
 
 import csv
+import datetime as dt
 import io
 import json
 import urllib.parse
@@ -21,16 +22,28 @@ def _get(url: str, timeout: int = 20) -> bytes:
         return r.read()
 
 
+def _jour(ts: int) -> str:
+    return dt.datetime.fromtimestamp(ts, dt.timezone.utc).date().isoformat()
+
+
 def yahoo(symbole: str, lire=_get) -> dict:
-    """Dernier cours et variation depuis la clôture précédente (Yahoo Finance, graphique 5 jours)."""
+    """Dernier cours et variation depuis la clôture précédente (Yahoo Finance, graphique 10 jours)."""
     url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
-           f"{urllib.parse.quote(symbole)}?range=5d&interval=1d")
+           f"{urllib.parse.quote(symbole)}?range=10d&interval=1d")
     res = json.loads(lire(url))["chart"]["result"][0]
     meta = res["meta"]
     cours = meta.get("regularMarketPrice")
-    closes = [c for c in (res.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if c is not None]
-    # Clôture précédente : avant-dernière clôture journalière (plus fiable que chartPreviousClose sur 5 jours).
+    brut = res.get("indicators", {}).get("quote", [{}])[0].get("close") or []
+    stamps = res.get("timestamp") or []
+    paires = [(t, c) for t, c in zip(stamps, brut) if c is not None] if len(stamps) == len(brut) else []
+    closes = [c for c in brut if c is not None]
+    # Clôture précédente : avant-dernière clôture journalière (plus fiable que chartPreviousClose).
     precedent = closes[-2] if len(closes) >= 2 else meta.get("previousClose") or meta.get("chartPreviousClose")
+    # Séance terminée (dernière barre du même jour que le dernier cours) : on prend sa clôture officielle.
+    # Sur les contrats à terme (Brent, or), le dernier échange peut s'écarter du cours de compensation.
+    rmt = meta.get("regularMarketTime")
+    if len(paires) >= 2 and rmt and _jour(paires[-1][0]) == _jour(rmt):
+        cours, precedent = paires[-1][1], paires[-2][1]
     if cours is None or not precedent:
         raise ValueError("cours manquant")
     return {"valeur": float(cours), "variation": round((cours / precedent - 1) * 100, 2), "precedent": float(precedent),

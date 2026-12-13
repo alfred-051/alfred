@@ -16,7 +16,7 @@ Script : `PY .claude/skills/newsletter-finance/scripts/newsletter.py` (biblioth�
    - les actions suivies (LVMH, TotalEnergies, Airbus, Apple, Microsoft, Nvidia) : il peut en ajouter, en retirer, n'importe quelle action cotée ;
    - matières premières et crypto (Brent, or, bitcoin), devises (dollar, livre, yen, franc suisse), le taux à 10 ans ;
    - les sources d'actus (Le Monde, France 24, BBC, CNBC) et combien d'actus par thème (4) ;
-   - le look : couleurs, ordre des parties, une partie en moins ;
+   - le look : clair (fond blanc, titres bleus, par défaut) ou sombre (bleu nuit et or), ses propres couleurs (`"theme": {"accent": "#e11d48"}` dans la config), l'ordre des parties, une partie en moins ;
    - un « mot du jour » de 2 ou 3 phrases factuelles écrites par Claude : seulement quand il demande le numéro ici (ça utilise des tokens) ; le numéro programmé n'utilise pas Claude, donc il n'en a pas.
    « Rien n'est figé : tu pourras tout rechanger plus tard, dis-le-moi. »
 3. Applique ses envies : `newsletter/config.json` (symboles Yahoo Finance : `MC.PA` pour Paris, `AAPL` pour New York, `^FCHI` pour le CAC 40 ; vérifie chaque nouveau symbole en régénérant), et le look dans `.claude/skills/newsletter-finance/modele.html` (garde la mention « Pas un conseil en investissement »). Régénère et rouvre : « Voilà ta version. »

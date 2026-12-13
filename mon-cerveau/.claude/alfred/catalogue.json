@@ -79,9 +79,9 @@
       "id": "newsletter-finance",
       "nom": "Newsletter finance",
       "type": "module",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "resume": "Ta lettre des marchés dans ta boîte mail, chaque matin à l'heure que tu choisis : indices, actions, taux, devises, actus (hausses ET baisses).",
-      "description": "Un vrai programme, pas un simple prompt : il récupère les marchés sans clé ni abonnement (Yahoo Finance, Banque centrale européenne), les actualités par flux RSS (géopolitique citée avec sa source, hausses et baisses), met tout en page (clair et sombre, lisible sur téléphone) et te l'envoie par mail à l'heure que tu choisis, depuis ta propre boîte (mot de passe d'application rangé hors du coffre, jamais vu par Claude). Chaque numéro est aussi archivé. Programmé par le Planificateur de tâches Windows ou cron : l'ordinateur doit être allumé à l'heure prévue. La tâche programmée n'utilise pas Claude : zéro token. Jamais de conseil d'achat : chaque numéro porte « Pas un conseil en investissement ».",
+      "description": "Un vrai programme, pas un simple prompt : il récupère les marchés sans clé ni abonnement (Yahoo Finance, Banque centrale européenne), les actualités par flux RSS (géopolitique citée avec sa source, hausses et baisses), met tout en page comme un vrai mail (clair par défaut ou sombre, tes couleurs, lisible sur téléphone et dans Gmail) et te l'envoie par mail à l'heure que tu choisis, depuis ta propre boîte (mot de passe d'application rangé hors du coffre, jamais vu par Claude). Chaque numéro est aussi archivé. Programmé par le Planificateur de tâches Windows ou cron : l'ordinateur doit être allumé à l'heure prévue. La tâche programmée n'utilise pas Claude : zéro token. Jamais de conseil d'achat : chaque numéro porte « Pas un conseil en investissement ».",
       "installe": [".claude/skills/newsletter-finance/ : SKILL.md, modele.html, scripts/ (marches.py, actus.py, newsletter.py)", "à l'usage : newsletter/ dans ton coffre (config.json, numéros archivés)"],
       "auteur": "Alfred (alfred-051)",
       "licence": "MIT",
@@ -89,8 +89,8 @@
       "source": {"depot": "alfred-051/alfred", "ref": "main", "dossier": "modules/newsletter-finance"},
       "prerequis": [],
       "premier_pas": "dis « fais ma newsletter » : je te montre d'abord un vrai numéro d'exemple, puis tu choisis ce que tu veux changer (actions, sources, look, heure) et tu règles l'envoi par mail en une commande.",
-      "tokens": {"repos": 152, "usage": 1252},
-      "taille_ko": 43
+      "tokens": {"repos": 152, "usage": 1286},
+      "taille_ko": 47
     }
   ]
 }

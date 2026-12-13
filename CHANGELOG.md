@@ -7,6 +7,7 @@
 - Le grand message explique qu'Alfred est une plateforme qui rend Claude plus précis et économe, chiffres mesurés à l'appui (99 % de tokens en moins pour retrouver une info, 88 à 94 % pour un module au repos).
 - Newsletter finance 1.1.0 : envoi par mail chaque matin à l'heure choisie (`--envoyer`, `mail-configurer`, `mail-tester`) depuis sa propre boîte ; le mot de passe d'application est tapé par l'utilisateur lui-même et rangé hors du coffre (`~/.alfred/newsletter-mail.env`), jamais vu par Claude.
 - Newsletter finance 1.2.0 : quand on la choisit, Alfred montre d'abord un vrai numéro du jour (les réglages de base), puis tout ce qui peut se changer (actions, sources, look, heure) en un seul message.
+- Newsletter finance 1.3.0 : mise en page de vrai mail (tableaux et styles en ligne, comme Gmail les affiche), claire par défaut (fond blanc, titres bleus) ou sombre, couleurs au choix ; colonne « Veille », flèches ▲▼, taux en points de base ; clôture officielle du jour pour les contrats à terme.
 
 ## 2.0.0 (12/12/2026)
 - Alfred devient une plateforme de modules à la carte : catalogue (`catalogue.json`) et outil `alfred.py` (catalogue, infos, installer, retirer, etat, mettre-a-jour, accueil), sans dépendance.
