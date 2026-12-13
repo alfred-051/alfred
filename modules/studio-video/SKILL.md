@@ -43,16 +43,23 @@ Mythes à éviter : « 8 secondes d'attention » (faux) ; « on retient mieux ce
 - Une boucle ouverte avant 3 s ; une relance toutes les 5 à 10 s (« Pourquoi ? », « Mais le plus fou… »).
 - Fin : une question qui fait commenter (tout le monde peut répondre) ou une raison de partager. Pas de vente dans la vidéo si le but est l'audience.
 - Écris `video-NN/script.txt` avec la source de chaque chiffre.
+- **Juste du premier coup** : UNE proposition complète, vérifiée (chiffres, durée, hook), validée, puis on produit. Un script réécrit après la voix ou le montage = une vidéo perdue.
 
 ## 4. Voix ou pas
 - Décidé vidéo par vidéo. Avec voix : ton factuel, la voix n'est jamais le premier son (0 à 0,6 s : un vrai son lié à l'image), pas de soupirs, chiffres écrits en lettres pour la synthèse vocale. Retranscris la voix pour vérifier chaque chiffre.
+- **Voix de synthèse (ElevenLabs ou autre) : le texte part D'UN SEUL BLOC**, un paragraphe, jamais une phrase par ligne. Mesuré en vrai : en un bloc, aucune pause longue et ~24 % de silence, presque rien à retoucher ; phrase par phrase, 18 pauses de plus de 0,6 s et 35-38 % de silence, qu'on finit par couper (27 % de la durée) → voix hachée.
+- Texte brut, **jamais de balises d'émotion** ([excited], [softly]…) : elles rendent une voix méconnaissable. UNE génération par vidéo, après validation du script ; une erreur = couper ce passage, pas tout régénérer. Annonce le coût avant toute génération en plus.
+- **Mesure avant de monter** : `PY .claude/skills/studio-video/scripts/mesurer_voix.py voix.mp3` (pauses de plus de 0,6 s, part de silence, verdict). Plus de 3 pauses longues : ne monte pas, régénère en un bloc. Retouche minimale : pas d'`atempo` au-dessus de 1,03, pas de `silenceremove` agressif.
 - Sans voix : le texte à l'écran porte l'histoire (1 à 3 mots clés à la fois), une info nouvelle toutes les 1,5 à 2 s (chiffre qui monte, objet qui apparaît, compteurs qui divergent). Le montage se cale sur la musique choisie AVANT (relever ses temps forts).
 
 ## 5. Le montage (détail : `.claude/skills/studio-video/references/montage.md`)
-- Motion design (Remotion ou autre), 3D (Blender) seulement quand elle sert l'histoire. Une couleur qui brille, le reste sobre.
+- **Le mouvement d'abord** : une vidéo « belle mais plate » ne tient pas. La caméra n'est jamais immobile : travelling avant dès l'image 0, contrastes d'échelle (très gros plan → grand dézoom qui révèle tout le lieu), un nouveau lieu ou une réaction de visage par idée, un plan toutes les 1 à 2 s. Varie les mouvements (avancer, reculer, travelling, macro, dézoom), pas toujours le même.
+- Motion design (Remotion ou autre). Une couleur qui brille, le reste sobre.
+- **3D : dans Remotion (`@remotion/three`), plus image par image dans Blender.** Une scène 3D écrite en code se rend en minutes (5 s en ~20 s contre ~20 min en Blender), donc on peut bouger la caméra autant que le motion design. Style dessin animé stylisé (couleurs franches, matières toon, personnages expressifs), pas réaliste. Blender ne sert plus qu'à préparer les personnages, exportés une fois en GLB. Recette et pièges : `references/3d-remotion.md`.
 - Jamais d'écran vide, rien d'immobile plus de 3 s, pas de sous-titres en continu, pas de bouton « abonne-toi » à la fin.
 - **Zones sûres 1080x1920** : rien d'important dans les 250 px du haut, les 480 px du bas, les 150 px de droite ; marge gauche 60 px. Zone utile ≈ x 60-930, y 250-1440.
 - Toujours une planche d'images clés vérifiée AVANT le rendu final.
+- Après publication, garde seulement la version finale, la version téléphone et les textes ; les images 3D, essais et sons de travail vont à la corbeille (un dossier vidéo passe vite de plusieurs Go à quelques centaines de Mo).
 
 ## 6. Le son
 - Vrais sons seulement (pas de synthèse), peu nombreux (5 à 8 pour 25 s), sur les gestes qui comptent, le même son pour la même action. Jamais une rafale de bruitages « démo ».

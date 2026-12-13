@@ -1,5 +1,9 @@
 # Versions
 
+## 2.3.0 (13/12/2026)
+- Nouveau module **Budget** : un onglet Budget dans la page Alfred, des enveloppes virtuelles sur un seul compte (Sécurité, Projet, Plaisir par défaut, tout se change), dépense notée avec sa raison qui choisit l'enveloppe, argent reçu réparti selon ta règle (Sécurité remise à 50 €, puis 50/50), tableau Reçu / Dépensé, vérification avec le vrai compte, outils `noter_depense` et `noter_rentree` dans le chat. 100 % manuel, aucune donnée bancaire, jamais de conseil.
+- Studio vidéo 1.1.0 : le mouvement d'abord (caméra jamais immobile, contrastes d'échelle), la 3D dessin animé dans Remotion au lieu de Blender image par image (recette et pièges dans `references/3d-remotion.md`), la voix envoyée en un seul bloc et mesurée avant le montage (`mesurer_voix.py`), un script juste du premier coup.
+
 ## 2.2.0 (13/12/2026)
 Corrections relevées pendant un essai d'installation complet :
 - Une habitude n'a plus besoin d'un projet (« 20 pompes ») ; les rendez-vous hors projet (dentiste) vont dans l'agenda de la page (`rendezvous`), aussi depuis le chat.

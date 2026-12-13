@@ -211,6 +211,12 @@ h2{font-size:15px;letter-spacing:-.005em}
 .fact .l{font-size:12px;color:var(--muted)}
 .fact .v{font-weight:600;font-size:16px;margin-top:2px;overflow-wrap:anywhere}
 .fact .c{font-size:12px;color:var(--dim);overflow-wrap:anywhere}
+.fact .v.neg{color:var(--red-hi,#ff8a92)}
+.bd-in{display:block;width:100%;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);font-size:16px}
+.btn.on{background:var(--red);border-color:var(--red-hi,var(--red));color:#fff}
+.bd-t{width:100%;border-collapse:collapse;font-size:13px}
+.bd-c{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;overflow-wrap:anywhere}
+.bd-c.r{text-align:right;white-space:nowrap}.bd-c.plus{color:#2fbf71}.bd-c.moins{color:#ef5b67}
 
 /* Projet */
 .pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);font-size:12.5px;color:var(--muted);background:var(--s1)}
@@ -450,11 +456,12 @@ h2{font-size:15px;letter-spacing:-.005em}
 /* ---------- Configuration (lue dans la base : document config/page, rempli par Claude ou par le chat) ---------- */
 const CONFIG = {prenom:"", profil:"", priorites:"", langue:"fr", etape:null, suggestions:[], theme:{accent:"#e8505a", clair:false}, pages:[], rendezvous:[]};
 const COULEURS = ["#e8505a","#e2a740","#8ea6ff","#4cc38a","#c6b3b0","#3fd0c9","#b48cff","#ff8fb1"];
-const RESERVES = ["accueil","habitudes","vue3d"];
+const RESERVES = ["accueil","habitudes","vue3d","budget"];
 const ICON = {
   accueil:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
   habitudes:'<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>',
-  projet:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>'
+  projet:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',
+  budget:'<rect x="3.5" y="6" width="17" height="13" rx="2.5"/><path d="M3.5 10h17M16 14.5h1.5"/>'
 };
 const PAGES = [{id:"accueil", label:"Accueil", short:"Accueil"}, {id:"habitudes", label:"Habitudes", short:"Habitudes"}];
 const PAGE_IDS = PAGES.map(p => p.id);
@@ -498,7 +505,9 @@ function applyConfig(d){
   d = d || {};
   Object.assign(CONFIG, {prenom:"", profil:"", priorites:"", langue:"fr", etape:null, suggestions:[], theme:{accent:"#e8505a", clair:false}, pages:[], rendezvous:[]}, d);
   const pages = (Array.isArray(CONFIG.pages) ? CONFIG.pages : []).filter(p => p && /^[a-z0-9-]{1,40}$/.test(p.id) && !RESERVES.includes(p.id));
-  PAGES.splice(2, PAGES.length, ...pages.map(p => ({id:p.id, label:String(p.label || p.id), short:String(p.short || p.label || p.id)})));
+  BUDGET = budgetConfig(CONFIG.budget);
+  PAGES.splice(2, PAGES.length, ...(BUDGET ? [{id:"budget", label:"Budget", short:"Budget"}] : []),
+    ...pages.map(p => ({id:p.id, label:String(p.label || p.id), short:String(p.short || p.label || p.id)})));
   PAGE_IDS.splice(0, PAGE_IDS.length, ...PAGES.map(p => p.id));
   PROJ_IDS.splice(0, PROJ_IDS.length, ...pages.map(p => p.id));
   for (const k in KEYWORDS) delete KEYWORDS[k];
@@ -512,7 +521,7 @@ const S = {
   projets:new Map(), journal:[], dbState:"loading", canWrite:false, editingNext:null, pendingRender:false,
   cal:{state:"loading", code:null, events:[], storedAt:null},
   calMonth:null, calDay:null, lastSeen:null,
-  habits:[], hlog:new Map(), editHabits:false
+  habits:[], hlog:new Map(), editHabits:false, ops:[]
 };
 let toolsMax = 20, dl = null, db = null, mcp = null, sample = null, toolsOk = false, sampleState = "loading";
 
@@ -891,6 +900,137 @@ function phoneCard(){
       li("Icône sur l'écran d'accueil : ouvre le lien d'Alfred sur claude.ai dans ton navigateur, connecte-toi, puis Partager (iPhone) ou menu ⋮ (Android) et « Ajouter à l'écran d'accueil »."),
       li("La voix ne marche pas dans l'appli mobile ni sur Safari. Sur Android, essaie dans Chrome."))));
 }
+/* ---------- Budget (module « budget ») : des enveloppes virtuelles, l'argent reste sur le même compte ----------
+   Activé par config/page.budget (true ou un objet). Mouvements dans la collection budget_ops. */
+let BUDGET = null;
+const BUDGET_DEFAUT = {
+  enveloppes:[{id:"securite", nom:"Sécurité", note:"Imprévus"}, {id:"projet", nom:"Projet", note:"Formations, logiciels, livres"},
+    {id:"plaisir", nom:"Plaisir", note:"Sorties, envies, cadeaux"}],
+  raisons:[["Sortie / resto","plaisir"],["Envie / achat perso","plaisir"],["Cadeau","plaisir"],["Formation","projet"],
+    ["Logiciel / abonnement","projet"],["Livre ou matériel","projet"],["Imprévu","securite"]],
+  plancher:{env:"securite", montant:50},
+  repartition:[{env:"plaisir", part:50}, {env:"projet", part:50}]
+};
+function budgetConfig(b){
+  if (!b) return null;
+  const c = JSON.parse(JSON.stringify(BUDGET_DEFAUT)), o = typeof b === "object" ? b : {};
+  const env = (Array.isArray(o.enveloppes) ? o.enveloppes : []).filter(e => e && /^[a-z0-9-]{1,30}$/.test(e.id)).slice(0, 8)
+    .map(e => ({id:e.id, nom:String(e.nom || e.id).slice(0,30), note:String(e.note || "").slice(0,60)}));
+  if (env.length) c.enveloppes = env;
+  const ids = c.enveloppes.map(e => e.id);
+  if (Array.isArray(o.raisons)) c.raisons = o.raisons.filter(r => Array.isArray(r) && ids.includes(r[1])).map(r => [String(r[0]).slice(0,40), r[1]]);
+  c.raisons = c.raisons.filter(r => ids.includes(r[1]));
+  if (!c.raisons.length) c.raisons = c.enveloppes.map(e => [e.nom, e.id]);
+  if (o.plancher === null) c.plancher = null;
+  else if (o.plancher && ids.includes(o.plancher.env)) c.plancher = {env:o.plancher.env, montant:Math.max(0, Number(o.plancher.montant)||0)};
+  if (c.plancher && !ids.includes(c.plancher.env)) c.plancher = null;
+  if (Array.isArray(o.repartition)) c.repartition = o.repartition.filter(r => r && ids.includes(r.env) && Number(r.part) > 0).map(r => ({env:r.env, part:Number(r.part)}));
+  c.repartition = c.repartition.filter(r => ids.includes(r.env));
+  if (!c.repartition.length) c.repartition = [{env:ids[0], part:100}];
+  return c;
+}
+const euros = v => (Number(v)||0).toLocaleString("fr-FR",{minimumFractionDigits:0, maximumFractionDigits:2})+" €";
+const envNom = id => ((BUDGET && BUDGET.enveloppes.find(e => e.id === id))||{}).nom || id;
+function solde(env){ return Math.round(S.ops.filter(o => o.env === env).reduce((t,o) => t + (Number(o.montant)||0), 0)*100)/100; }
+function addOp(env, montant, texte){
+  const v = Math.round(Number(montant)*100)/100;
+  if (!BUDGET || !BUDGET.enveloppes.some(e => e.id === env) || !v || !String(texte||"").trim()) return Promise.reject(new Error("montant, enveloppe ou raison manquant"));
+  const key = todayISO()+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+"-"+env;
+  return writeAt("budget_ops/"+key, () => db.doc("budget_ops/"+key).set({env, montant:v, texte:String(texte).trim().slice(0,120), date:todayISO(), at:new Date().toISOString()}));
+}
+/* argent reçu : d'abord le plancher (ex. Sécurité à 50 €), puis la répartition choisie */
+function partsRentree(centimes){
+  let reste = centimes; const parts = [];
+  if (BUDGET.plancher){ const p = Math.min(reste, Math.max(0, Math.round(BUDGET.plancher.montant*100) - Math.round(solde(BUDGET.plancher.env)*100))); if (p > 0){ parts.push([BUDGET.plancher.env, p]); reste -= p; } }
+  const tot = BUDGET.repartition.reduce((t,r) => t + r.part, 0); let donne = 0;
+  BUDGET.repartition.forEach((r, i) => { const c = i === BUDGET.repartition.length - 1 ? reste - donne : Math.floor(reste * r.part / tot); donne += c; if (c > 0) parts.push([r.env, c]); });
+  return parts;
+}
+function rentree(montant, raison){
+  const c = Math.round(Number(montant)*100);
+  if (!(c > 0) || !String(raison||"").trim()) return Promise.reject(new Error("montant ou raison manquant"));
+  const parts = partsRentree(c);
+  return Promise.all(parts.map(x => addOp(x[0], x[1]/100, raison))).then(() => parts.map(x => envNom(x[0])+" +"+euros(x[1]/100)).join(", "));
+}
+function regleTexte(){
+  const r = BUDGET.repartition.map(x => x.part+" % "+envNom(x.env));
+  return "À chaque rentrée : "+(BUDGET.plancher ? "d'abord remettre "+envNom(BUDGET.plancher.env)+" à "+euros(BUDGET.plancher.montant)+", puis " : "")+r.join(", ")+".";
+}
+function mouvements(){
+  const g = new Map();
+  for (const o of S.ops){
+    const k = o.date+"|"+o.texte+"|"+String(o.at).slice(0,16);
+    const x = g.get(k) || {date:o.date, texte:o.texte, at:o.at, net:0, plus:0};
+    x.net += Number(o.montant)||0; if (o.montant > 0) x.plus += o.montant;
+    g.set(k, x);
+  }
+  return [...g.values()].sort((a,b) => String(b.at).localeCompare(String(a.at)));
+}
+const BD = {m:"", r:"", d:"", m2:"", de:"", vers:"", r2:"", reel:"", m3:"", r3:"", sens:"depense"};
+function renderBudget(){
+  if (!BUDGET) return h("div",{class:"wrap"}, h("div",{class:"empty"}, "Le budget n'est pas activé. Dans Claude Code : « installe budget »."));
+  const ids = BUDGET.enveloppes.map(e => e.id);
+  if (!ids.includes(BD.de)) BD.de = ids[0]; if (!ids.includes(BD.vers)) BD.vers = ids[1] || ids[0];
+  const champ = (k, attrs) => { const el = h("input",Object.assign({class:"bd-in"}, attrs)); el.value = BD[k]; el.addEventListener("input", () => { BD[k] = el.value; }); return el; };
+  const liste = (k, label, options) => { const el = h("select",{class:"bd-in", "aria-label":label}, options.map(o => h("option",{value:o[0], text:o[1]}))); el.value = BD[k]; el.addEventListener("change", () => { BD[k] = el.value; }); return el; };
+  const nombre = (k, ph) => champ(k, {type:"number", inputmode:"decimal", step:"0.01", min:"0", placeholder:ph, "aria-label":ph});
+  const fini = msg => { if (document.activeElement) document.activeElement.blur(); toast(msg); render(); };
+  const bascule = (v, label) => h("button",{class:"btn"+(BD.sens === v ? " on" : " ghost"), type:"button", text:label, "aria-pressed":String(BD.sens === v), style:"flex:1",
+    onclick:() => { BD.sens = v; if (document.activeElement) document.activeElement.blur(); render(); }});
+  const depense = () => {
+    const v = Number(BD.m), r = BUDGET.raisons.find(x => x[0] === BD.r);
+    if (!(v > 0)){ toast("Écris le montant."); return; }
+    if (!r){ toast("Choisis la raison : c'est elle qui décide de l'enveloppe."); return; }
+    const texte = BD.r + (BD.d.trim() ? " : "+BD.d.trim() : "");
+    BD.m = BD.r = BD.d = "";
+    addOp(r[1], -v, texte).then(() => fini("Retiré de "+envNom(r[1])+".")).catch(() => {});
+  };
+  const deplacer = () => {
+    const v = Number(BD.m2), pourquoi = BD.r2.trim();
+    if (!(v > 0)){ toast("Écris le montant."); return; }
+    if (!pourquoi){ toast("Écris la raison."); return; }
+    if (BD.de === BD.vers){ toast("Choisis deux enveloppes différentes."); return; }
+    BD.m2 = BD.r2 = "";
+    Promise.all([addOp(BD.vers, v, pourquoi), addOp(BD.de, -v, pourquoi)]).then(() => fini("Noté.")).catch(() => {});
+  };
+  const recevoir = () => {
+    const v = Number(BD.m3), pourquoi = BD.r3.trim();
+    if (!(v > 0)){ toast("Écris le montant."); return; }
+    if (!pourquoi){ toast("Écris d'où vient l'argent."); return; }
+    BD.m3 = BD.r3 = "";
+    rentree(v, pourquoi).then(t => fini(t)).catch(() => {});
+  };
+  const total = Math.round(ids.reduce((t,e) => t + solde(e), 0)*100)/100;
+  const ecart = () => { if (BD.reel === ""){ toast("Écris ce que tu as en vrai."); return; }
+    const d = Math.round((Number(BD.reel) - total)*100)/100;
+    toast(!d ? "Ça tombe juste." : d > 0 ? "Il reste "+euros(d)+" à placer dans une enveloppe." : "Tu as noté "+euros(-d)+" de trop : une dépense manque."); };
+  const recents = mouvements().slice(0,30);
+  const cell = (tag, txt, droite, cl) => h(tag,{class:"bd-c"+(droite ? " r" : "")+(cl ? " "+cl : ""), text:txt});
+  const envs = BUDGET.enveloppes.map(e => [e.id, e.nom]);
+  return h("div",{class:"wrap"},
+    h("header",{class:"home-head solo"}, h("div",{style:"min-width:0"}, h("div",{class:"eyebrow", text:"Alfred"}), h("h1",{text:"Budget"}),
+      h("p",{class:"lede", text:"Un seul compte, "+envs.length+" enveloppes. Total noté : "+euros(total)+"."}), h("p",{class:"small", text:regleTexte()}))),
+    dataBanner(),
+    h("section",{class:"facts", "aria-label":"Enveloppes"}, BUDGET.enveloppes.map(e => h("div",{class:"fact"}, h("div",{class:"l", text:e.nom}), h("div",{class:"v"+(solde(e.id) < 0 ? " neg" : ""), text:euros(solde(e.id))}), h("div",{class:"c", text:e.note})))),
+    h("section",{class:"card"}, h("div",{class:"card-h"}, h("h2",{text:"Noter"})),
+      h("div",{class:"card-b"}, h("div",{style:"display:flex;gap:8px;margin-bottom:8px"}, bascule("depense","J'ai dépensé"), bascule("recu","J'ai reçu")),
+        BD.sens === "recu" ? [nombre("m3","Montant en €"), champ("r3",{type:"text", placeholder:"D'où (obligatoire)", "aria-label":"D'où vient l'argent"}),
+          h("button",{class:"btn", type:"button", text:"Enregistrer", onclick:recevoir})]
+        : [nombre("m","Montant en €"), liste("r","Pour quoi",[["","Pour quoi (obligatoire)"]].concat(BUDGET.raisons.map(x => [x[0], x[0]+" → "+envNom(x[1])]))),
+          champ("d",{type:"text", placeholder:"Détail (si tu veux)", "aria-label":"Détail"}),
+          h("button",{class:"btn", type:"button", text:"Enregistrer", onclick:depense})])),
+    envs.length > 1 ? h("section",{class:"card"}, h("div",{class:"card-h"}, h("h2",{text:"Déplacer entre enveloppes"})),
+      h("div",{class:"card-b"}, nombre("m2","Montant en €"), liste("de","D'où",envs.map(e => [e[0], "D'où : "+e[1]])), liste("vers","Vers",envs.map(e => [e[0], "Vers : "+e[1]])),
+        champ("r2",{type:"text", placeholder:"Raison (obligatoire)", "aria-label":"Raison"}), h("button",{class:"btn", type:"button", text:"Enregistrer", onclick:deplacer}))) : null,
+    h("section",{class:"card"}, h("div",{class:"card-h"}, h("h2",{text:"Vérifier avec mon compte"}), h("span",{class:"small", text:"Ne modifie rien"})),
+      h("div",{class:"card-b"}, nombre("reel","Compte + liquide en €"), h("button",{class:"btn", type:"button", text:"Comparer", onclick:ecart}))),
+    h("section",{class:"card"}, h("div",{class:"card-h"}, h("h2",{text:"Mon tableau"})),
+      h("div",{class:"card-b"}, recents.length ? h("table",{class:"bd-t"},
+        h("thead",null, h("tr",null, cell("th","Date"), cell("th","D'où / pour quoi"), cell("th","Reçu",true), cell("th","Dépensé",true))),
+        h("tbody",null, recents.map(m => { const n = Math.round(m.net*100)/100; return h("tr",null, cell("td",fmtDay(m.date)),
+          cell("td", n ? m.texte : m.texte+" (déplacé : "+euros(Math.round(m.plus*100)/100)+")"),
+          cell("td", n > 0 ? euros(n) : "", true, "plus"), cell("td", n < 0 ? euros(-n) : "", true, "moins")); }))) : h("div",{class:"empty"}, "Rien encore."))));
+}
 function renderAccueil(){
   const projets = sorted();
   const open = [];
@@ -1230,7 +1370,8 @@ function contextBlock(){
   const journal = S.journal.slice(0,5).map(j => fmtStamp(j.at)+" : "+(j.items||[]).map(i => i.texte).join(" ; "));
   const hab = S.habits.map(x => (doneOn(today, x.id) ? "[x] " : "[ ] ")+x.texte+" (série de "+streak(x.id)+" j, id "+x.id+")");
   const now = new Date().toLocaleString("fr-FR",{timeZone:TZ,weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  return "\n\nNous sommes le "+now+" (heure de Paris).\nHabitudes quotidiennes d'aujourd'hui :\n"+(hab.join("\n") || "aucune")+"\nAgenda Google : "+(S.cal.state === "ok" ? "lu" : "non disponible")+".\nAgenda des 14 prochains jours :\n"+agenda.join("\n")+
+  const budget = BUDGET ? "\nBudget (enveloppes) : "+BUDGET.enveloppes.map(e => e.nom+" ["+e.id+"] "+euros(solde(e.id))).join(", ")+". "+regleTexte()+" Raisons de dépense : "+BUDGET.raisons.map(r => r[0]+" → "+r[1]).join(" ; ")+"." : "";
+  return budget+"\n\nNous sommes le "+now+" (heure de Paris).\nHabitudes quotidiennes d'aujourd'hui :\n"+(hab.join("\n") || "aucune")+"\nAgenda Google : "+(S.cal.state === "ok" ? "lu" : "non disponible")+".\nAgenda des 14 prochains jours :\n"+agenda.join("\n")+
     "\n\nDernières mises à jour faites par Claude :\n"+journal.join("\n")+"\n\nProjets (JSON) :\n"+JSON.stringify(data).slice(0,60000);
 }
 const rules = () =>
@@ -1245,6 +1386,7 @@ const rules = () =>
 "- Ne demande jamais de mot de passe ni de donnée bancaire.\n"+
 "- Quand un message commence par [voix], réponds en 2 ou 3 phrases, sans liste, symbole ni emoji.\n"+
 "- Les outils modifient la page (tâches, habitudes, projets, chiffres, échéances, couleurs). Utilise-les quand "+qui()+" le demande clairement, puis dis en une phrase ce que tu as fait. Ne supprime que ce qui est demandé.\n"+
+(BUDGET ? "- Budget : quand "+qui()+" dit avoir dépensé ou reçu de l'argent, utilise noter_depense ou noter_rentree, avec le montant et la raison. Tu ne juges pas ses dépenses et tu ne donnes aucun conseil financier ou d'investissement.\n" : "")+
 "- Ce que les outils ne font pas (installer, ranger les notes, changer le code) : à demander à Claude Code dans le dossier mon-cerveau.";
 function saveConfig(patch){
   const next = Object.assign({}, CONFIG, patch);
@@ -1258,6 +1400,10 @@ const TOOLS = [
    execute: async (i) => { if (!/^#[0-9a-f]{6}$/i.test(i.couleur||"")) throw new Error("couleur au format #rrggbb"); await saveConfig({theme:{accent:i.couleur, clair: typeof i.clair === "boolean" ? i.clair : !!(CONFIG.theme||{}).clair}}); return "ok"; }},
   {name:"ajouter_habitude", description:"Ajoute une habitude quotidienne.", inputSchema:{type:"object", properties:{texte:str, projet:str}, required:["texte"]},
    execute: async (i) => { const t = String(i.texte||"").trim(); if (!t) throw new Error("texte vide"); await addHabit(t, String(i.projet||"")); return "ok"; }},
+  {name:"noter_depense", description:"Budget : note une dépense (montant positif en euros) dans une enveloppe. Retourne le nouveau solde.", inputSchema:{type:"object", properties:{enveloppe:str, montant:{type:"number"}, texte:{type:"string", description:"Pour quoi, court"}}, required:["enveloppe","montant","texte"]},
+   execute: async (i) => { if (!BUDGET) throw new Error("budget non activé"); const env = String(i.enveloppe||""); await addOp(env, -Math.abs(Number(i.montant)), i.texte); return "ok, solde "+envNom(env)+" : "+euros(solde(env)); }},
+  {name:"noter_rentree", description:"Budget : note de l'argent reçu (montant en euros) ; il est réparti tout seul selon la règle du budget. Retourne la répartition.", inputSchema:{type:"object", properties:{montant:{type:"number"}, texte:{type:"string", description:"D'où vient l'argent"}}, required:["montant","texte"]},
+   execute: async (i) => { if (!BUDGET) throw new Error("budget non activé"); return "ok : "+await rentree(Math.abs(Number(i.montant)), i.texte); }},
   {name:"retirer_habitude", description:"Retire une habitude (id ou extrait de son texte). Seulement si demandé.", inputSchema:{type:"object", properties:{habitude:str}, required:["habitude"]},
    execute: async (i) => { const q = String(i.habitude||"").toLowerCase(); const x = S.habits.find(y => y.id === i.habitude) || (q && S.habits.find(y => y.texte.toLowerCase().includes(q))); if (!x) throw new Error("habitude introuvable"); await removeHabit(x.id); return x.texte; }},
   {name:"creer_projet", description:"Crée un nouveau projet avec sa page.", inputSchema:{type:"object", properties:{nom:str, nomCourt:str, objectif:str, prochaineAction:str}, required:["nom"]},
@@ -1323,7 +1469,7 @@ async function send(spoken){
   if (voice) input[input.length-1].content = "[voix] "+text;
   const speakIt = voice || (voiceReplies && !!ttsApi);
   const opts = {signal:ctl.signal, onText:({text}) => { b.classList.remove("thinking"); b.textContent = text; msgsEl.scrollTop = msgsEl.scrollHeight; if (speakIt) feedSpeech(text, false); }};
-  if (toolsOk){ let l = (S.canWrite ? TOOLS : TOOLS.filter(t => t.name === "lire_agenda")).filter(t => mcp || t.name !== "lire_agenda"); const ordre = ["ajouter_tache","cocher_tache","cocher_habitude","ajouter_habitude","changer_theme","creer_projet","modifier_projet","ajouter_chiffre","ajouter_echeance","lire_agenda","retirer_habitude"]; l.sort((a,b) => ordre.indexOf(a.name) - ordre.indexOf(b.name)); opts.tools = l.slice(0, toolsMax); } else opts.cache = false;
+  if (toolsOk){ let l = (S.canWrite ? TOOLS : TOOLS.filter(t => t.name === "lire_agenda")).filter(t => mcp || t.name !== "lire_agenda").filter(t => BUDGET || !/^noter_(depense|rentree)$/.test(t.name)); const ordre = ["ajouter_tache","cocher_tache","cocher_habitude","ajouter_habitude","changer_theme","creer_projet","modifier_projet","ajouter_chiffre","ajouter_echeance","noter_depense","noter_rentree","lire_agenda","retirer_habitude"]; l.sort((a,b) => ordre.indexOf(a.name) - ordre.indexOf(b.name)); opts.tools = l.slice(0, toolsMax); } else opts.cache = false;
   if (img && imagesOk) opts.images = [img];
   if (voice) opts.modelTier = "quick";
   try {
@@ -1866,7 +2012,7 @@ function render(){
   const keep = id === lastPage ? window.scrollY : 0;
   const chatFocus = inputEl && ae === inputEl ? [inputEl.selectionStart, inputEl.selectionEnd] : null;
   document.body.classList.toggle("immersive", id === "vue3d");
-  main.replaceChildren(id === "accueil" ? renderAccueil() : id === "habitudes" ? renderHabitudes() : id === "vue3d" ? renderVue3D() : renderProjet(id));
+  main.replaceChildren(id === "accueil" ? renderAccueil() : id === "habitudes" ? renderHabitudes() : id === "budget" ? renderBudget() : id === "vue3d" ? renderVue3D() : renderProjet(id));
   lastPage = id;
   renderNav();
   window.scrollTo(0, keep);
@@ -1983,6 +2129,10 @@ if (!C || typeof C.use !== "function"){
     db.collection("habitudes_log").orderBy("date","desc").limit(90).onSnapshot(snap => {
       S.hlog = new Map(snap.docs.map(x => { const d = x.data(); return [d.date || x.id, Array.isArray(d.fait) ? d.fait : []]; }));
       render();
+    }, () => {});
+    db.collection("budget_ops").orderBy("at","desc").limit(1000).onSnapshot(snap => {
+      S.ops = snap.docs.map(x => x.data()).filter(o => o && o.env && isFinite(Number(o.montant)));
+      if (BUDGET) render();
     }, () => {});
     window.addEventListener("pagehide", () => { try { localStorage.setItem("alfred-lastseen", new Date().toISOString()); } catch(e){} });
     setTimeout(() => { try { localStorage.setItem("alfred-lastseen", new Date().toISOString()); } catch(e){} }, 60000);

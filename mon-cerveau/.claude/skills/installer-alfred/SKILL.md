@@ -31,7 +31,7 @@ Envoie CE message, adapté seulement là où c'est indiqué entre crochets, et r
 
 **Alfred, c'est une plateforme pour Claude** : une mémoire rangée et des outils qui le rendent plus précis (il connaît ton contexte, il ne devine plus) et qui lui font économiser énormément de tokens, donc tes messages durent plus longtemps. Mesuré chez nous, sur un coffre de 238 notes (environ 290 000 tokens) :
 - retrouver la prochaine action d'un projet : environ 2 400 tokens avec le graphe, au lieu de 290 000 pour tout relire, soit **99 % de moins** ;
-- une installation en plus ne coûte que sa petite description à chaque session (environ 150 tokens) ; son mode d'emploi complet n'est lu que quand tu t'en sers, soit **88 à 94 % de moins** ;
+- une installation en plus ne coûte que sa petite description à chaque session (environ 150 tokens) ; son mode d'emploi complet n'est lu que quand tu t'en sers, soit **88 à 95 % de moins** ;
 - ce qui tourne tout seul (la newsletter programmée) n'utilise pas Claude : **0 token**.
 
 Pour ça, réponds à tout ça **en un seul message**, en vrac, comme tu parles. Tu ne sais pas ? Saute, je m'adapte.

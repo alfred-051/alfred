@@ -1,5 +1,5 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "source_catalogue": {"depot": "alfred-051/alfred", "ref": "main", "dossier": "mon-cerveau/.claude/alfred"},
   "modules": [
     {
@@ -56,24 +56,24 @@
       "id": "studio-video",
       "nom": "Studio vidéo (TikTok, Reels, Shorts)",
       "type": "module",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "resume": "Du sujet à la publication + analyse de comptes (médiane, vidéos à 3x) et rétention seconde par seconde.",
-      "description": "Tout le savoir appris en vrai pour des vidéos courtes verticales : 10 règles appuyées sur des études, sujet, hooks, script, voix, montage (motion design, 3D), son, prédiction étape par étape, publication. Avec du code : analyser un compte avec yt-dlp (vues, médiane, vidéos à 3x la médiane), une grille de rétention seconde par seconde à remplir depuis tes captures TikTok Studio / Instagram, et un assistant API Meta (connexion expliquée pas à pas, jeton gardé hors du coffre, stats des Reels, publication d'un Reel seulement après ton oui). Plus une liste de comptes de référence à étudier.",
-      "installe": [".claude/skills/studio-video/ : SKILL.md, references/ (montage, comptes de référence), scripts/ (analyser_compte.py, grille_retention.py, meta_connexion.py)"],
+      "description": "Tout le savoir appris en vrai pour des vidéos courtes verticales : 10 règles appuyées sur des études, sujet, hooks, script, voix (texte envoyé en un seul bloc, pauses mesurées avant le montage), montage qui bouge tout le temps (motion design, 3D dessin animé rendue en minutes dans Remotion), son, prédiction étape par étape, publication. Avec du code : analyser un compte avec yt-dlp (vues, médiane, vidéos à 3x la médiane), une grille de rétention seconde par seconde à remplir depuis tes captures TikTok Studio / Instagram, un mesureur de voix (pauses longues, part de silence, verdict avant de monter) et un assistant API Meta (connexion expliquée pas à pas, jeton gardé hors du coffre, stats des Reels, publication d'un Reel seulement après ton oui). Plus une liste de comptes de référence à étudier.",
+      "installe": [".claude/skills/studio-video/ : SKILL.md, references/ (montage, 3D dans Remotion, comptes de référence), scripts/ (analyser_compte.py, grille_retention.py, mesurer_voix.py, meta_connexion.py)"],
       "auteur": "Alfred (alfred-051)",
       "licence": "MIT",
       "lien": "https://github.com/alfred-051/alfred/tree/main/modules/studio-video",
       "source": {"depot": "alfred-051/alfred", "ref": "main", "dossier": "modules/studio-video"},
       "prerequis": [
         {"nom": "yt-dlp", "pourquoi": "lire les vues des comptes", "module_python": "yt_dlp", "pip": "yt-dlp"},
-        {"nom": "ffmpeg", "pourquoi": "couper, mixer, exporter", "commande": "ffmpeg", "optionnel": true, "aide": "winget install Gyan.FFmpeg (Windows) · brew install ffmpeg (Mac)"},
-        {"nom": "Node.js", "pourquoi": "montage motion design avec Remotion", "commande": "node", "optionnel": true, "aide": "nodejs.org"},
-        {"nom": "Blender", "pourquoi": "3D réaliste", "commande": "blender", "optionnel": true, "aide": "blender.org/download"},
+        {"nom": "ffmpeg", "pourquoi": "couper, mixer, exporter, mesurer la voix", "commande": "ffmpeg", "optionnel": true, "aide": "winget install Gyan.FFmpeg (Windows) · brew install ffmpeg (Mac)"},
+        {"nom": "Node.js", "pourquoi": "motion design et 3D avec Remotion", "commande": "node", "optionnel": true, "aide": "nodejs.org"},
+        {"nom": "Blender", "pourquoi": "préparer les personnages 3D (export GLB une fois)", "commande": "blender", "optionnel": true, "aide": "blender.org/download"},
         {"nom": "Compte Instagram pro + app Meta", "pourquoi": "stats et publication par l'API", "optionnel": true, "aide": "python .claude/skills/studio-video/scripts/meta_connexion.py guide"}
       ],
       "premier_pas": "dis « analyse mon compte » avec le lien de ton compte, ou « trouve un sujet de vidéo ».",
-      "tokens": {"repos": 144, "usage": 2304},
-      "taille_ko": 43
+      "tokens": {"repos": 144, "usage": 2832},
+      "taille_ko": 52
     },
     {
       "id": "newsletter-finance",
@@ -91,6 +91,38 @@
       "premier_pas": "dis « fais ma newsletter » : je te montre d'abord un vrai numéro d'exemple, puis tu choisis ce que tu veux changer (actions, sources, look, heure) et tu règles l'envoi par mail en une commande.",
       "tokens": {"repos": 152, "usage": 1286},
       "taille_ko": 49
+    },
+    {
+      "id": "budget",
+      "nom": "Budget (enveloppes)",
+      "type": "module",
+      "version": "1.0.0",
+      "resume": "Ton argent en enveloppes (Sécurité, Projet, Plaisir) dans ta page : dépenses notées avec leur raison, argent reçu réparti tout seul.",
+      "description": "Un onglet Budget dans ta page Alfred : un seul compte découpé en enveloppes virtuelles (3 par défaut, à renommer ou changer), chaque dépense notée avec sa raison qui choisit l'enveloppe, l'argent reçu réparti tout seul selon ta règle (par défaut : Sécurité remise à 50 €, puis moitié Plaisir, moitié Projet), un tableau Date / motif / Reçu / Dépensé et une vérification avec ton vrai compte. Tu notes dans la page, dans son chat (« j'ai dépensé 12 € au ciné ») ou ici. 100 % manuel : aucune banque connectée, aucune donnée bancaire. Jamais de conseil financier.",
+      "installe": [
+        ".claude/skills/budget/ : SKILL.md (l'onglet Budget est déjà dans ta page, le module l'active)"
+      ],
+      "auteur": "Alfred (alfred-051)",
+      "licence": "MIT",
+      "lien": "https://github.com/alfred-051/alfred/tree/main/modules/budget",
+      "source": {
+        "depot": "alfred-051/alfred",
+        "ref": "main",
+        "dossier": "modules/budget"
+      },
+      "prerequis": [
+        {
+          "nom": "Ta page Alfred en ligne",
+          "pourquoi": "le budget vit dans sa base de données",
+          "aide": "installée par « installe Alfred » (lien dans alfred/alfred-url.txt)"
+        }
+      ],
+      "premier_pas": "dis « active le budget » : je te montre les enveloppes de base, tu changes ce que tu veux en un message, et l'onglet Budget apparaît dans ta page.",
+      "tokens": {
+        "repos": 119,
+        "usage": 1025
+      },
+      "taille_ko": 4
     }
   ]
 }

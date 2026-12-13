@@ -9,6 +9,7 @@ from conftest import STUDIO, charger
 ac = charger("analyser_compte", STUDIO / "analyser_compte.py")
 gr = charger("grille_retention", STUDIO / "grille_retention.py")
 mc = charger("meta_connexion", STUDIO / "meta_connexion.py")
+mv = charger("mesurer_voix", STUDIO / "mesurer_voix.py")
 
 
 # ---------------------------------------------------------------- analyser_compte
@@ -204,3 +205,37 @@ def test_guide_sans_donnee_perso(capsys):
     assert mc.main(["guide"]) == 0
     texte = capsys.readouterr().out
     assert "instagram_content_publish" in texte and "~/.alfred/meta.env" in texte
+
+
+# ---------------------------------------------------------------- mesurer_voix
+
+SORTIE_FFMPEG = """[silencedetect @ 0x1] silence_start: 0
+[silencedetect @ 0x1] silence_end: 0.3 | silence_duration: 0.3
+[silencedetect @ 0x1] silence_start: 2.1
+[silencedetect @ 0x1] silence_end: 2.9 | silence_duration: 0.8
+[silencedetect @ 0x1] silence_start: 5.0
+[silencedetect @ 0x1] silence_end: 5.4 | silence_duration: 0.4
+[silencedetect @ 0x1] silence_start: 9.6
+[silencedetect @ 0x1] silence_end: 10 | silence_duration: 0.4"""
+
+
+def test_voix_pauses_longues_hors_debut_et_fin():
+    r = mv.analyser(mv.lire_silences(SORTIE_FFMPEG), 10.0)
+    assert r["pauses_longues"] == 1 and r["detail"] == [(2.1, 0.8)]
+    assert r["silence_pct"] == 19.0 and r["verdict"] == "ok"
+
+
+def test_voix_hachee_a_refaire():
+    silences = [(1.0 + 2 * i, 1.7 + 2 * i) for i in range(4)]
+    assert mv.analyser(silences, 10.0)["verdict"] == "à refaire"
+
+
+@pytest.mark.skipif(not (mv.shutil.which("ffmpeg") and mv.shutil.which("ffprobe")), reason="ffmpeg absent")
+def test_voix_vraie_mesure_ffmpeg(tmp_path):
+    f = tmp_path / "voix.wav"
+    # 1 s de son, 0,8 s de silence, 1 s de son : une pause longue
+    mv.subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+                       "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=0.8", "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+                       "-filter_complex", "[0][1][2]concat=n=3:v=0:a=1", str(f)], check=True)
+    r = mv.mesurer(str(f))
+    assert r["pauses_longues"] == 1 and 2.7 < r["duree_s"] < 2.9 and r["verdict"] == "ok"

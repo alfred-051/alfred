@@ -20,13 +20,14 @@ Au premier lancement, Alfred te montre un message d'accueil : comment t'en servi
 | Module | Ce qu'il fait | Coût au repos* |
 |---|---|---|
 | Le coffre + le tableau de bord | ta base (toujours là) | inclus |
-| **Studio vidéo** | TikTok/Reels/Shorts du sujet à la publication, analyse de comptes (vidéos à 3x la médiane), rétention seconde par seconde, connexion à l'API Instagram | ~140 tokens |
-| **Newsletter finance** | ta lettre des marchés en HTML chaque matin (indices, actions, taux, devises, actus), archivée, programmable, sans clé | ~130 tokens |
+| **Studio vidéo** | TikTok/Reels/Shorts du sujet à la publication, analyse de comptes (vidéos à 3x la médiane), rétention seconde par seconde, 3D dessin animé dans Remotion, voix mesurée avant le montage, connexion à l'API Instagram | ~140 tokens |
+| **Newsletter finance** | ta lettre des marchés dans ta boîte mail chaque matin à l'heure choisie (indices, actions, taux, devises, actus), archivée, sans clé | ~150 tokens |
+| **Budget** | ton argent en enveloppes (Sécurité, Projet, Plaisir) dans ta page : dépenses avec leur raison, argent reçu réparti tout seul, aucune banque connectée | ~120 tokens |
 | **graphify** (autre auteur) | le graphe de tes notes, installé depuis [sa source officielle](https://github.com/Graphify-Labs/graphify) | 0 |
 
 \* Un module inactif ne coûte que sa description (lue à chaque session). Son contenu n'est chargé que quand tu t'en sers.
 
-Pourquoi ça économise : mesuré sur notre propre coffre (238 notes, environ 290 000 tokens), retrouver la prochaine action d'un projet coûte environ 2 400 tokens avec le graphe au lieu de 290 000 pour tout relire (99 % de moins) ; un module au repos ne coûte que sa description (environ 150 tokens), son mode d'emploi n'est lu qu'à l'usage (88 à 94 % de moins) ; la newsletter programmée tourne sans Claude (0 token).
+Pourquoi ça économise : mesuré sur notre propre coffre (238 notes, environ 290 000 tokens), retrouver la prochaine action d'un projet coûte environ 2 400 tokens avec le graphe au lieu de 290 000 pour tout relire (99 % de moins) ; un module au repos ne coûte que sa description (environ 150 tokens), son mode d'emploi n'est lu qu'à l'usage (88 à 95 % de moins) ; la newsletter programmée tourne sans Claude (0 token).
 
 Les modules d'autres auteurs ne sont jamais copiés ici : Alfred donne leur lien officiel et les installe depuis leur source, seulement avec ton accord.
 
