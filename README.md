@@ -1,7 +1,7 @@
 # Alfred — ton deuxième cerveau dans Claude Code
 
 > Un dossier prêt à l'emploi qui transforme Claude Code en assistant perso : il range tes idées, suit tes projets, prépare ta semaine et fait ton bilan du dimanche.
-> Gratuit · par [CashClair](https://www.instagram.com/cashclair1000) · installé en 15 minutes.
+> Gratuit · par [CashClair](https://www.instagram.com/cashclair1000) · installé en quelques minutes.
 
 ![Tableau de bord](docs/tableau-de-bord.png)
 
@@ -38,7 +38,7 @@ Dans Claude Code, dis simplement « catalogue », « installe studio-video » ou
 1. **Télécharge** : bouton vert **Code** > **Download ZIP**, puis dézippe. Garde seulement le dossier `mon-cerveau` (par exemple dans Documents).
    Si tu connais git : `git clone https://github.com/alfred-051/alfred.git`
 2. **Ouvre Claude Code dans ce dossier** : appli Claude > onglet **Code** > choisis le dossier `mon-cerveau` lui-même.
-3. **Écris** : `installe Alfred` et réponds à ses questions (15 minutes).
+3. **Écris** : `installe Alfred` et réponds à son message de questions, en une seule fois (quelques minutes).
 
 ## Sécurité
 - Rien n'est installé sans ton accord, un module à la fois ; chaque module est vérifié avant d'être copié, et retirer un module range tes fichiers modifiés dans `90-archives/` au lieu de les effacer.
