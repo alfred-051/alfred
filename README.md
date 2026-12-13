@@ -26,7 +26,7 @@ Au premier lancement, Alfred te montre un message d'accueil : comment t'en servi
 
 \* Un module inactif ne coûte que sa description (lue à chaque session). Son contenu n'est chargé que quand tu t'en sers.
 
-Pourquoi ça économise : mesuré sur notre propre coffre (238 notes, environ 290 000 tokens), retrouver la prochaine action d'un projet coûte environ 2 400 tokens avec le graphe au lieu de 290 000 pour tout relire (99 % de moins) ; un module au repos ne coûte que sa description (environ 150 tokens), son mode d'emploi n'est lu qu'à l'usage (83 à 94 % de moins) ; la newsletter programmée tourne sans Claude (0 token).
+Pourquoi ça économise : mesuré sur notre propre coffre (238 notes, environ 290 000 tokens), retrouver la prochaine action d'un projet coûte environ 2 400 tokens avec le graphe au lieu de 290 000 pour tout relire (99 % de moins) ; un module au repos ne coûte que sa description (environ 150 tokens), son mode d'emploi n'est lu qu'à l'usage (88 à 94 % de moins) ; la newsletter programmée tourne sans Claude (0 token).
 
 Les modules d'autres auteurs ne sont jamais copiés ici : Alfred donne leur lien officiel et les installe depuis leur source, seulement avec ton accord.
 

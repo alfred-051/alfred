@@ -7,12 +7,21 @@ description: Ta newsletter finance quotidienne - récupère les marchés (indice
 
 Script : `PY .claude/skills/newsletter-finance/scripts/newsletter.py` (bibliothèque standard, rien à installer). Lance-le depuis le dossier du coffre.
 
-## Première fois (en un seul message)
-Demande d'un coup : son adresse mail, l'heure d'envoi (ex. 7 h 30), en semaine ou tous les jours, et ce qu'il veut suivre (actions, devises, actus ; sinon la liste par défaut). Puis :
-1. `newsletter.py init` → `newsletter/config.json`, modifié selon ses choix : symboles Yahoo Finance (`MC.PA` pour Paris, `AAPL` pour New York, `^FCHI` pour le CAC 40).
-2. `newsletter.py generer` → premier numéro `newsletter/AAAA-MM-JJ.html` (+ `derniere.html`, `index.html` des archives, `newsletter/donnees/`). Ouvre-le : c'est exactement ce qu'il recevra par mail.
-3. **Le mail.** Le mot de passe ne passe JAMAIS par toi. Dis-lui d'ouvrir un terminal dans le dossier du coffre et de taper lui-même : `PY .claude/skills/newsletter-finance/scripts/newsletter.py mail-configurer`. Le script trouve le serveur de sa boîte, explique comment créer un « mot de passe d'application » (Gmail : validation en 2 étapes puis https://myaccount.google.com/apppasswords) et le range hors du coffre (`~/.alfred/newsletter-mail.env`). S'il te donne un mot de passe dans le chat, dis-lui de ne pas l'écrire ici et ne le note nulle part.
-4. `newsletter.py mail-tester` → un mail d'essai. Reçu (regarder aussi les spams) : passe à la programmation.
+## Première fois : d'abord l'exemple, ensuite ses envies
+1. **L'exemple, tout de suite, sans rien demander** : `newsletter.py init` puis `newsletter.py generer` → un vrai numéro du jour avec les réglages de base, ceux de la newsletter d'Alfred (`newsletter/AAAA-MM-JJ.html`, + `derniere.html`, `index.html` des archives, `newsletter/donnees/`). Ouvre-le (Windows : `start "" newsletter/derniere.html` ; Mac : `open newsletter/derniere.html`) et dis : « Voilà à quoi ressemble la newsletter, avec les réglages de base. C'est exactement ce que tu recevras par mail. »
+2. **Tout se change, en un seul message.** Montre ce qu'il peut modifier, avec les réglages actuels entre parenthèses, et demande tout d'un coup :
+   - son adresse mail, l'heure d'envoi (ex. 7 h 30), en semaine ou tous les jours ;
+   - le titre (« Ma lettre des marchés ») ;
+   - les indices suivis (CAC 40, Euro Stoxx 50, DAX, S&P 500, Nasdaq, Nikkei 225) ;
+   - les actions suivies (LVMH, TotalEnergies, Airbus, Apple, Microsoft, Nvidia) : il peut en ajouter, en retirer, n'importe quelle action cotée ;
+   - matières premières et crypto (Brent, or, bitcoin), devises (dollar, livre, yen, franc suisse), le taux à 10 ans ;
+   - les sources d'actus (Le Monde, France 24, BBC, CNBC) et combien d'actus par thème (4) ;
+   - le look : couleurs, ordre des parties, une partie en moins ;
+   - un « mot du jour » de 2 ou 3 phrases factuelles écrites par Claude : seulement quand il demande le numéro ici (ça utilise des tokens) ; le numéro programmé n'utilise pas Claude, donc il n'en a pas.
+   « Rien n'est figé : tu pourras tout rechanger plus tard, dis-le-moi. »
+3. Applique ses envies : `newsletter/config.json` (symboles Yahoo Finance : `MC.PA` pour Paris, `AAPL` pour New York, `^FCHI` pour le CAC 40 ; vérifie chaque nouveau symbole en régénérant), et le look dans `.claude/skills/newsletter-finance/modele.html` (garde la mention « Pas un conseil en investissement »). Régénère et rouvre : « Voilà ta version. »
+4. **Le mail.** Le mot de passe ne passe JAMAIS par toi. Dis-lui d'ouvrir un terminal dans le dossier du coffre et de taper lui-même : `PY .claude/skills/newsletter-finance/scripts/newsletter.py mail-configurer`. Le script trouve le serveur de sa boîte, explique comment créer un « mot de passe d'application » (Gmail : validation en 2 étapes puis https://myaccount.google.com/apppasswords) et le range hors du coffre (`~/.alfred/newsletter-mail.env`). S'il te donne un mot de passe dans le chat, dis-lui de ne pas l'écrire ici et ne le note nulle part.
+5. `newsletter.py mail-tester` → un mail d'essai. Reçu (regarder aussi les spams) : programme-la à son heure (voir plus bas).
 
 ## Chaque numéro
 - `generer` seul suffit : chiffres et titres viennent des sources, jamais de toi.

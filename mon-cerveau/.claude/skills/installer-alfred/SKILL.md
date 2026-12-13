@@ -30,7 +30,7 @@ Envoie CE message, adapté seulement là où c'est indiqué entre crochets, et r
 
 **Alfred, c'est une plateforme pour Claude** : une mémoire rangée et des outils qui le rendent plus précis (il connaît ton contexte, il ne devine plus) et qui lui font économiser énormément de tokens, donc tes messages durent plus longtemps. Mesuré chez nous, sur un coffre de 238 notes (environ 290 000 tokens) :
 - retrouver la prochaine action d'un projet : environ 2 400 tokens avec le graphe, au lieu de 290 000 pour tout relire, soit **99 % de moins** ;
-- une installation en plus ne coûte que sa petite description à chaque session (environ 150 tokens) ; son mode d'emploi complet n'est lu que quand tu t'en sers, soit **83 à 94 % de moins** ;
+- une installation en plus ne coûte que sa petite description à chaque session (environ 150 tokens) ; son mode d'emploi complet n'est lu que quand tu t'en sers, soit **88 à 94 % de moins** ;
 - ce qui tourne tout seul (la newsletter programmée) n'utilise pas Claude : **0 token**.
 
 Pour ça, réponds à tout ça **en un seul message**, en vrac, comme tu parles. Tu ne sais pas ? Saute, je m'adapte.
@@ -167,7 +167,7 @@ Donne-lui le lien (contenu de `alfred/alfred-url.txt`). Ne partage jamais la pag
 5. Tout est modifiable. Dans ta page : « ajoute une habitude », « crée un projet », « passe en bleu ». Ici : tout le reste.
 6. `/mettre-a-jour-alfred` t'apporte les nouveautés sans rien perdre. Dans Habitudes, « Partager mon Alfred » crée une image sans aucune info privée.
 7. Des modules en plus ? Dis « catalogue » : je te les montre, tu ajoutes ou retires ce que tu veux. »
-Puis **les installations en plus qu'il a nommées dans sa réponse** (son choix vaut accord, seulement pour celles qu'il a nommées ou pour « toutes ») : pour chacun, `PY .claude/alfred/alfred.py installer <id> --oui`, puis dis en une ligne ce qu'il apporte, le premier pas affiché et les prérequis qui manquent (donne la commande, ne l'installe que s'il le demande). Enfin `PY .claude/alfred/alfred.py accueil --fait` (même s'il n'a rien nommé) : l'accueil des modules ne se réaffichera pas.
+Puis **les installations en plus qu'il a nommées dans sa réponse** (son choix vaut accord, seulement pour celles qu'il a nommées ou pour « toutes ») : pour chacun, `PY .claude/alfred/alfred.py installer <id> --oui`, puis dis en une ligne ce qu'il apporte, le premier pas affiché et les prérequis qui manquent (donne la commande, ne l'installe que s'il le demande). Si c'est la newsletter : enchaîne tout de suite sur sa « Première fois » (son skill `newsletter-finance`) : un vrai numéro d'exemple d'abord, puis ce qu'il peut changer. Enfin `PY .claude/alfred/alfred.py accueil --fait` (même s'il n'a rien nommé) : l'accueil des modules ne se réaffichera pas.
 Premier défi : ce soir, coche une tâche dans ta page Alfred.
 
 ## Règles pendant toute l'installation
