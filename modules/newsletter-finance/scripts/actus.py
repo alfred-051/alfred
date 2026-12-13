@@ -23,6 +23,9 @@ MOTS = {
     "baisse": ["baisse", "chute", "recul", "plong", "dégringol", "repli", "falls", "drop", "slump", "plunge",
                "tumbl", "sink", "lower", "loss", "sell-off", "selloff"],
 }
+# Mise en garde : un titre qui avertit d'un risque n'est pas une « hausse », même s'il parle de « bull market ».
+PRUDENCE = ["warn", "avert", "risque", "risk", "craint", "fear", "peur", "bulle", "bubble", "crash", "danger",
+            "caution", "prudence", "méfi", "menace", "threat", "worr", "inquiét", "alert"]
 # Hausse / baisse : seulement si l'article parle d'un marché, d'un prix ou d'une entreprise cotée.
 MARCHE = ["bourse", "action", "marché", "indice", "cac", "nasdaq", "dow", "s&p", "wall street", "stock", "share",
           "market", "pétrole", "oil", "brent", "or ", "gold", "dollar", "euro", "bitcoin", "crypto", "taux", "yield",
@@ -77,9 +80,10 @@ def classer(article: dict) -> str:
     if _contient(t, MOTS["geopolitique"]):
         return "geopolitique"
     if _contient(t, MARCHE):
-        for theme in ("baisse", "hausse"):
-            if _contient(t, MOTS[theme]):
-                return theme
+        if _contient(t, MOTS["baisse"]):
+            return "baisse"
+        if _contient(t, MOTS["hausse"]) and not _contient(t, PRUDENCE):
+            return "hausse"
         return "marches"
     return "autre"
 

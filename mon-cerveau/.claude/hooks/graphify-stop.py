@@ -1,9 +1,17 @@
 """Hook Stop : si des notes ont changé depuis la dernière mise à jour du graphe,
 demande à Claude de mettre graphify à jour avant de finir son tour."""
 import json, os, sys
+for _f in (sys.stdout, sys.stderr):  # Windows : sortie en UTF-8, sinon accents illisibles
+    try:
+        _f.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
 from pathlib import Path
 
-data = json.load(sys.stdin)
+try:
+    data = json.load(sys.stdin)
+except Exception:  # lancé à la main, sans JSON : rien à faire
+    sys.exit(0)
 if data.get('stop_hook_active'):  # déjà relancé une fois par ce hook : on ne boucle pas
     sys.exit(0)
 

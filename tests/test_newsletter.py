@@ -304,3 +304,31 @@ def test_mail_en_styles_en_ligne_et_themes():
     assert "#0f172a" in sombre and "#e5c35a" in sombre
     perso = nl.palette({"theme": {"accent": "#ff0000", "fond": "pas une couleur"}})
     assert perso["accent"] == "#ff0000" and perso["fond"] == nl.PALETTES["clair"]["fond"]
+
+
+def test_mise_en_garde_pas_classee_en_hausse():
+    a = {"titre": "Investors deliver a bull market warning as stocks climb", "resume": ""}
+    assert actus.classer(a) == "marches"
+    assert actus.classer({"titre": "Le CAC 40 grimpe de 2 %", "resume": ""}) == "hausse"
+
+
+def test_devises_avec_veille_et_hors_palmares():
+    xml = b"""<?xml version="1.0"?><gesmes:Envelope xmlns:gesmes="http://www.gesmes.org/xml/2002-08-01"
+xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref"><Cube>
+<Cube time="2026-12-11"><Cube currency="USD" rate="1.0762"/></Cube>
+<Cube time="2026-12-10"><Cube currency="USD" rate="1.0892"/></Cube></Cube></gesmes:Envelope>"""
+    t = marches.bce_devises(lambda url: xml)
+    assert t["USD"] == ("2026-12-11", 1.0762, 1.0892)
+    d = marches.collecter({"marches": [], "devises": ["USD"], "taux": False}, lambda url: xml)
+    l = d["groupes"][0]["lignes"][0]
+    assert l["precedent"] == 1.0892 and l["variation"] == -1.19
+    assert marches.hausses_baisses(d) == {"hausses": [], "baisses": []}
+
+
+def test_le_dimanche_dit_de_quelle_seance_il_sagit():
+    vendredi = int(dt.datetime(2026, 12, 11, 16, 30, tzinfo=dt.timezone.utc).timestamp())
+    d = {"groupes": [{"titre": "Indices", "lignes": [
+        {"nom": "CAC 40", "etat": "ok", "valeur": 8230.29, "variation": -0.37, "horodatage": vendredi}]}]}
+    hb = {"hausses": [], "baisses": []}
+    assert nl.resume_auto(d, hb, dt.date(2026, 12, 13)).startswith("Séance du vendredi 11 décembre 2026 :")
+    assert nl.resume_auto(d, hb, dt.date(2026, 12, 11)).startswith("Séance :")

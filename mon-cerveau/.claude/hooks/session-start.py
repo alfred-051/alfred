@@ -1,9 +1,13 @@
 """Au démarrage de chaque session : projets actifs (titre + prochaine action),
 dernier bilan de la semaine, et rappel si le graphe n'est pas à jour."""
 import os, re, subprocess, sys
+for _f in (sys.stdout, sys.stderr):  # Windows : sortie en UTF-8, sinon accents illisibles
+    try:
+        _f.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding='utf-8')
 root = Path(os.environ.get('CLAUDE_PROJECT_DIR') or Path(__file__).resolve().parents[2])
 
 if '{{PRENOM}}' in (root / 'CLAUDE.md').read_text(encoding='utf-8'):

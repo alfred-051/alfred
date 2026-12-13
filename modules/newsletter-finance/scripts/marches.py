@@ -51,14 +51,20 @@ def yahoo(symbole: str, lire=_get) -> dict:
 
 
 def bce_devises(lire=_get) -> dict:
-    """Taux de référence BCE du jour : {code: (date, valeur pour 1 EUR)}."""
-    racine = ET.fromstring(lire("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"))
-    res = {}
+    """Taux de référence BCE : {code: (date, valeur pour 1 EUR, valeur de la veille ou None)}.
+    Fichier des 90 derniers jours (le plus récent en premier) pour avoir aussi la veille."""
+    racine = ET.fromstring(lire("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"))
+    jours = []
     for cube in racine.iter():
         if cube.tag.endswith("Cube") and "time" in cube.attrib:
-            jour = cube.attrib["time"]
-            for c in cube:
-                res[c.attrib["currency"]] = (jour, float(c.attrib["rate"]))
+            jours.append((cube.attrib["time"], {c.attrib["currency"]: float(c.attrib["rate"]) for c in cube}))
+    jours.sort(key=lambda j: j[0], reverse=True)
+    res = {}
+    if jours:
+        jour, taux = jours[0]
+        veille = jours[1][1] if len(jours) > 1 else {}
+        for code, v in taux.items():
+            res[code] = (jour, v, veille.get(code))
     return res
 
 
@@ -97,9 +103,10 @@ def collecter(config: dict, lire=_get) -> dict:
             taux = bce_devises(lire)
             for code in devises:
                 if code in taux:
-                    jour, v = taux[code]
-                    lignes.append({"nom": f"EUR/{code}", "valeur": v, "variation": None, "date": jour,
-                                   "source": "BCE (taux de référence)", "etat": "ok"})
+                    jour, v, prec = taux[code]
+                    lignes.append({"nom": f"EUR/{code}", "valeur": v, "date": jour, "precedent": prec,
+                                   "variation": round((v / prec - 1) * 100, 2) if prec else None,
+                                   "source": "BCE (taux de référence)", "etat": "ok", "devise_bce": True})
         except Exception as e:
             res["erreurs"].append(f"Devises BCE : {type(e).__name__}")
         res["groupes"].append({"titre": "Devises (pour 1 €)", "lignes": lignes})
@@ -125,7 +132,8 @@ def collecter(config: dict, lire=_get) -> dict:
 def hausses_baisses(marches: dict, nombre: int = 3) -> dict:
     """Les plus fortes hausses ET baisses du jour, toutes lignes confondues (hors devises et taux)."""
     lignes = [l for g in marches["groupes"] for l in g["lignes"]
-              if l.get("etat") == "ok" and isinstance(l.get("variation"), (int, float)) and l.get("unite") != "%"]
+              if l.get("etat") == "ok" and isinstance(l.get("variation"), (int, float)) and l.get("unite") != "%"
+              and not l.get("devise_bce")]
     tri = sorted(lignes, key=lambda l: l["variation"], reverse=True)
     return {"hausses": [l for l in tri if l["variation"] > 0][:nombre],
             "baisses": [l for l in reversed(tri) if l["variation"] < 0][:nombre]}

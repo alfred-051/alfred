@@ -17,6 +17,7 @@ Tu installes le deuxième cerveau d'une personne qui débute (souvent jeune) et 
 - Commande Python : essaie `python3 --version`, puis `py --version`, puis `python --version` (sous Windows, `python3` peut ouvrir le Microsoft Store : ignore-le s'il ne renvoie pas « Python 3 »). Retiens-la : c'est **PY** pour la suite. Pas de Python 3 : continue (seule l'étape 4 en a besoin) et installe-le à l'étape 4.
 - Date du jour et semaine ISO : `date +%F` et `date +%G-W%V`.
 - Lis `.claude/alfred/catalogue.json` : les modules en plus sont les entrées `"type": "module"` (nom, `resume`, `tokens.repos`). Tu les listes dans la partie « En plus » du grand message.
+- Les outils de pages ont deux noms selon l'appli, c'est la même chose : `Artifact` (publier) et `ArtifactData` (la base, avec l'`url` de la page), OU le serveur `claude-artifacts` : `publish_files` / `publish_version` pour publier, `declare_capabilities` pour les capacités, `db_get` / `db_write` / `db_list` pour la base (avec le `slug` de la page). Dans ce skill, « Artifact » et « ArtifactData » désignent l'un ou l'autre. Le cas 2 (page locale) seulement si AUCUN des deux n'est là.
 - Regarde quels outils tu as : l'outil `Artifact` (pages Claude), `ArtifactData` (sa base de données), le connecteur Google Agenda (outils `list_events` / `create_event`). Ne pose la question de l'agenda que s'il est connecté.
 
 ## Étape 1 : le grand message (tout expliquer, tout demander)
@@ -101,7 +102,7 @@ Ajoute chaque projet dans `10-projets/INDEX.md`, et `30-ressources/mode-emploi-a
 
 **d) `CLAUDE.md`** : remplace `{{PRENOM}}`, `{{AGE_CLASSE}}`, `{{OBJECTIFS}}` (les projets), `{{DOMAINES}}`, `{{HABITUDES}}`, `{{STYLE}}`, et supprime la ligne `<!-- ... -->`.
 
-**e) Le programme** : `50-programmes/AAAA-Wxx-programme.txt` (texte simple, lisible sur téléphone) :
+**e) Le programme** : `50-programmes/AAAA-Wxx-programme.txt`, pour la semaine en cours ; installation un samedi ou un dimanche : la semaine qui commence lundi (dis-le en une ligne) (texte simple, lisible sur téléphone) :
 - en haut « Mes 3 priorités de la semaine » ;
 - jour par jour : activités fixes, 1 à 3 tâches tirées des prochaines actions, révisions 3 jours avant chaque contrôle (J-3 comprendre, J-2 se tester, J-1 ses erreurs), un créneau « tester un truc nouveau » ;
 - jamais plus de 2 h de travail perso par jour en semaine ; une case [ ] devant chaque tâche.
@@ -115,7 +116,8 @@ Puis montre-lui le résultat en 5 lignes maximum : sa page (le lien), ses domain
 Outil `ArtifactData`, `url` = le contenu de `alfred/alfred-url.txt`. Avant de modifier un document existant, relis-le (`get`) et garde ce que la personne a ajouté ou coché depuis la page.
 - `config/page` : `{prenom, profil, priorites, langue: "fr" ou "en", etape, suggestions: [3 questions], theme: {accent: "#rrggbb", clair: false}, pages: [{id, label, short, mots: [mots-clés]}]}`. `id` = nom-court du dossier projet (minuscules et tirets), jamais "accueil", "habitudes" ni "vue3d".
 - `projets/<id>` : `{nom, nomCourt, statut: "vert", priorite: "Priorité n°1", ordre: 1, objectif, prochaineAction, taches: [{id: "t1", texte, fait: false, date?}], echeances: [{date, heure?, texte}], suivi: [{label, unite, cible?, points: [{d: "AAAA-MM-JJ", v: nombre}]}], kpis: [], notes: "", maj}`.
-- `habitudes/config` : `{items: [{id: "h1", texte, projet: "<id>"}]}`.
+- `habitudes/config` : `{items: [{id: "h1", texte, projet: "<id>" ou ""}]}` : rattache une habitude à un projet seulement si elle le sert vraiment (« réviser 20 min » → maths) ; sinon `projet: ""` (« 20 pompes », « ranger mon bureau »).
+- Rendez-vous sans projet (dentiste, anniversaire) : dans `config/page`, `rendezvous: [{date: "AAAA-MM-JJ", heure?: "HH:MM", texte}]` ; ils apparaissent dans l'agenda de la page.
 - `journal/<AAAA-MM-JJTHH-MM>` : `{at: "<ISO UTC>", items: [{projet, texte}]}`.
 
 ## Étape 4 : le graphe (la mémoire d'Alfred)
@@ -153,7 +155,7 @@ Donne ce tuto tel quel, puis aide-le s'il bloque :
 Donne-lui le lien (contenu de `alfred/alfred-url.txt`). Ne partage jamais la page à d'autres.
 
 ## Test final (avant de dire que c'est fini)
-1. `ArtifactData` : `get` de `config/page` et de `habitudes/config`, `list` de `projets`. Chaque id de `pages` a son projet, chaque habitude a un `projet` existant. Corrige ce qui manque.
+1. `ArtifactData` : `get` de `config/page` et de `habitudes/config`, `list` de `projets`. Chaque id de `pages` a son projet ; le `projet` d'une habitude est vide ou un projet existant ; ses rendez-vous hors projet sont dans `rendezvous`. Corrige ce qui manque.
 2. Écris `etape: 7` (le bandeau d'installation disparaît).
 3. Fais-lui essayer, un par un : cocher une habitude ; écrire « passe ma page en vert » ; toucher le micro et parler (Chrome sur claude.ai ou appli ordinateur, pas partout sur téléphone) ; ouvrir le « Mode holographique ». Si quelque chose échoue, dis-le simplement.
 4. Préviens : « Chaque message dans ta page utilise ton forfait Claude. »

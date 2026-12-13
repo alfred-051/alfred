@@ -4,6 +4,7 @@ Quand : le hook Stop le demande (une note a changé), ou quand l'utilisateur dit
 Lis seulement : les README.md des projets de 10-projets/ (Objectif, Statut, Prochaine action), le dernier programme de 50-programmes/, le dernier bilan de 40-journal/.
 
 ## Cas 1 : Alfred en page Claude (le lien est dans alfred/alfred-url.txt)
+(Les outils de pages ont deux noms selon l'appli, c'est la même chose : `Artifact` (publier) et `ArtifactData` (la base, avec l'`url` de la page), OU le serveur `claude-artifacts` : `publish_files` / `publish_version` pour publier, `declare_capabilities` pour les capacités, `db_get` / `db_write` / `db_list` pour la base (avec le `slug` de la page). Dans ce skill, « Artifact » et « ArtifactData » désignent l'un ou l'autre.)
 Outil `ArtifactData`, avec ce lien comme `url` :
 1. `list` de la collection `projets` (note les `version`). Ne jamais écraser une tâche cochée ou ajoutée depuis la page.
 2. Pour chaque projet touché : `update` avec `if_version`, seulement les champs qui changent :

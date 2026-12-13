@@ -220,14 +220,25 @@ def bloc_actus(a: dict, P: dict) -> str:
     return "\n".join(parts) or "Aucune actualité récupérée aujourd'hui."
 
 
-def resume_auto(donnees: dict, hb: dict) -> str:
+def jour_seance(donnees: dict) -> dt.date | None:
+    """Date de la dernière séance (heure du dernier cours du premier marché coté)."""
+    for g in donnees["groupes"]:
+        for l in g["lignes"]:
+            if l.get("etat") == "ok" and isinstance(l.get("horodatage"), (int, float)):
+                return dt.datetime.fromtimestamp(l["horodatage"], dt.timezone.utc).date()
+    return None
+
+
+def resume_auto(donnees: dict, hb: dict, jour: dt.date | None = None) -> str:
     """Une phrase factuelle : ce qui s'est passé, sans jugement ni conseil."""
+    seance = jour_seance(donnees)
+    quand = f"Séance du {date_fr(seance)}" if seance and jour and seance != jour else "Séance"
     morceaux = []
     for g in donnees["groupes"][:1]:
         for l in g["lignes"][:4]:
             if l.get("etat") == "ok" and isinstance(l.get("variation"), (int, float)):
                 morceaux.append(f"{l['nom']} {variation_fr(l['variation'])}")
-    phrase = "Séance : " + ", ".join(morceaux) + "." if morceaux else "Données de marché partielles aujourd'hui."
+    phrase = f"{quand} : " + ", ".join(morceaux) + "." if morceaux else "Données de marché partielles aujourd'hui."
     if hb["hausses"]:
         phrase += f" Plus forte hausse suivie : {hb['hausses'][0]['nom']} ({variation_fr(hb['hausses'][0]['variation'])})."
     if hb["baisses"]:
@@ -247,7 +258,7 @@ def rendre(config: dict, donnees_marches: dict, donnees_actus: dict, jour: dt.da
         **P,
         titre=e(config.get("titre", "Ma lettre des marchés")),
         date=e(date_fr(jour)),
-        resume=e(resume_auto(donnees_marches, hb)),
+        resume=e(resume_auto(donnees_marches, hb, jour)),
         mot=(f'<tr><td bgcolor="{P["carte"]}" style="background-color:{P["carte"]};padding:12px 18px;'
              f'border-left:4px solid {P["accent"]}"><div style="color:{P["accent"]};font-weight:bold">💬 Le mot du jour'
              f'</div><div style="padding-top:4px">{e(mot)}</div></td></tr>'

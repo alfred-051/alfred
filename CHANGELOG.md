@@ -1,5 +1,14 @@
 # Versions
 
+## 2.2.0 (13/12/2026)
+Corrections relevées pendant un essai d'installation complet :
+- Une habitude n'a plus besoin d'un projet (« 20 pompes ») ; les rendez-vous hors projet (dentiste) vont dans l'agenda de la page (`rendezvous`), aussi depuis le chat.
+- Le skill d'installation reconnaît les deux noms des outils de pages (`Artifact` / `ArtifactData`, ou `claude-artifacts` : `publish_files`, `db_write`…).
+- Pilote automatique : explique l'environnement cloud nécessaire et passe au secours local proprement s'il n'y en a pas.
+- Programme : installé un week-end, il couvre la semaine qui commence lundi.
+- Hooks : accents lisibles sous Windows, pas d'erreur brute lancés à la main ; `py` essayé avant `python3`. Page : balise de description pour la recherche.
+- Newsletter finance 1.4.0 : dit de quelle séance il s'agit (« Séance du vendredi 11 décembre » un dimanche), devises avec la veille et leur variation, une mise en garde n'est plus rangée dans « Ce qui monte ».
+
 ## 2.1.0 (13/12/2026)
 - Installation plus rapide : un seul grand message explique tout et pose toutes les questions ; on répond en une fois, Alfred ne relance que s'il manque l'essentiel (prénom, un projet et son petit pas), puis installe tout d'un coup.
 - Les accords (graphify, Google Agenda) et l'annonce de la mise à jour automatique sont dans ce même message.

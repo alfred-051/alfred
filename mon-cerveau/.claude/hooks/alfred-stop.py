@@ -6,6 +6,11 @@ synchronisation, demande à Claude de mettre le tableau à jour avant de finir s
   python .claude/hooks/alfred-stop.py mark    -> enregistre l'état actuel comme synchronisé
 """
 import json, os, sys, hashlib
+for _f in (sys.stdout, sys.stderr):  # Windows : sortie en UTF-8, sinon accents illisibles
+    try:
+        _f.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
 from pathlib import Path
 
 root = Path(os.environ.get('CLAUDE_PROJECT_DIR') or Path(__file__).resolve().parents[2])

@@ -1,4 +1,5 @@
 <title>Alfred</title>
+<meta name="claude:search" content="Un tableau de bord personnel de deuxième cerveau : projets avec tâches à cocher, habitudes quotidiennes avec séries, courbes de progrès, agenda et chat qui agit sur la page. Cartes sur fond sombre ou clair à la couleur choisie, avec une vue holographique 3D. Aussi appelé dashboard, planner ou tableau de suivi d'objectifs.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -447,7 +448,7 @@ h2{font-size:15px;letter-spacing:-.005em}
 "use strict";
 
 /* ---------- Configuration (lue dans la base : document config/page, rempli par Claude ou par le chat) ---------- */
-const CONFIG = {prenom:"", profil:"", priorites:"", langue:"fr", etape:null, suggestions:[], theme:{accent:"#e8505a", clair:false}, pages:[]};
+const CONFIG = {prenom:"", profil:"", priorites:"", langue:"fr", etape:null, suggestions:[], theme:{accent:"#e8505a", clair:false}, pages:[], rendezvous:[]};
 const COULEURS = ["#e8505a","#e2a740","#8ea6ff","#4cc38a","#c6b3b0","#3fd0c9","#b48cff","#ff8fb1"];
 const RESERVES = ["accueil","habitudes","vue3d"];
 const ICON = {
@@ -495,7 +496,7 @@ function applyTheme(){
 let configKey = "";
 function applyConfig(d){
   d = d || {};
-  Object.assign(CONFIG, {prenom:"", profil:"", priorites:"", langue:"fr", etape:null, suggestions:[], theme:{accent:"#e8505a", clair:false}, pages:[]}, d);
+  Object.assign(CONFIG, {prenom:"", profil:"", priorites:"", langue:"fr", etape:null, suggestions:[], theme:{accent:"#e8505a", clair:false}, pages:[], rendezvous:[]}, d);
   const pages = (Array.isArray(CONFIG.pages) ? CONFIG.pages : []).filter(p => p && /^[a-z0-9-]{1,40}$/.test(p.id) && !RESERVES.includes(p.id));
   PAGES.splice(2, PAGES.length, ...pages.map(p => ({id:p.id, label:String(p.label || p.id), short:String(p.short || p.label || p.id)})));
   PAGE_IDS.splice(0, PAGE_IDS.length, ...PAGES.map(p => p.id));
@@ -559,6 +560,7 @@ function sorted(){ return [...S.projets.entries()].map(([id,d]) => Object.assign
 function pname(id){ const p = S.projets.get(id); return (p && (p.nomCourt||p.nom)) || (PAGES.find(x => x.id === id)||{}).label || id; }
 
 /* ---------- Agenda : tout réunir ---------- */
+const hp = x => PROJ_IDS.includes(x.projet) ? x.projet : "agenda";  /* habitude sans projet : point neutre */
 function matchProjet(text){
   const t = " "+String(text||"").toLowerCase()+" ";
   for (const pid of PROJ_IDS) if (KEYWORDS[pid].some(k => t.includes(k))) return pid;
@@ -570,6 +572,7 @@ function allEvents(filterPid){
     for (const e of (p.echeances||[])) out.push({date:String(e.date).slice(0,10), time:e.heure||null, title:e.texte, pid:p.id, kind:e.type||"Échéance", ds:e.type === "DS"});
     for (const t of (p.taches||[])) if (t.date && !t.fait) out.push({date:t.date, time:t.heure||null, title:t.texte, pid:p.id, kind:"Tâche"});
   }
+  if (!filterPid) for (const r of (CONFIG.rendezvous||[])) if (r && r.date) out.push({date:String(r.date).slice(0,10), time:r.heure||null, title:r.texte, pid:null, kind:"Rendez-vous"});
   for (const ev of S.cal.events) if (!/dashboard Alfred/i.test(ev.desc || "")) out.push({date:ev.date, time:ev.time, title:ev.title, pid:matchProjet(ev.title+" "+(ev.desc||"")), kind:"Agenda"});
   const list = filterPid ? out.filter(e => e.pid === filterPid) : out;
   return list.sort((a,b) => (a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99")));
@@ -634,7 +637,7 @@ function toggleHabit(hid, done){
 function saveHabits(items){ return writeAt("habitudes/config", () => db.doc("habitudes/config").set({items})); }
 function addHabit(texte, projet){
   const items = S.habits.map(x => ({...x}));
-  items.push({id:"h"+Date.now().toString(36), texte:String(texte).slice(0,160), projet: PROJ_IDS.includes(projet) ? projet : (PROJ_IDS[0] || "general")});
+  items.push({id:"h"+Date.now().toString(36), texte:String(texte).slice(0,160), projet: PROJ_IDS.includes(projet) ? projet : ""});
   return saveHabits(items);
 }
 function removeHabit(hid){ return saveHabits(S.habits.filter(x => x.id !== hid).map(x => ({...x}))); }
@@ -654,7 +657,7 @@ function habitsCard(pid){
       h("div",{style:"min-width:0"}, h("label",{class:"tx", for:id, text:x.texte}),
         h("div",{class:"sub"}, strip,
           h("span",{class:"streak"+(s >= 3 ? " hot" : ""), text: s ? s+" j d'affilée" : "Pas encore de série"}),
-          pid ? null : h("a",{class:"ptag", href:"#"+x.projet}, h("i",{class:"pdot p-"+x.projet}), pname(x.projet)))),
+          pid || !PROJ_IDS.includes(x.projet) ? null : h("a",{class:"ptag", href:"#"+x.projet}, h("i",{class:"pdot p-"+x.projet}), pname(x.projet)))),
       S.editHabits && S.canWrite ? h("button",{class:"x", type:"button", title:"Retirer", "aria-label":"Retirer l'habitude : "+x.texte, text:"×", onclick:() => removeHabit(x.id).catch(()=>{})}) : h("span"));
   });
   let add = null;
@@ -1269,8 +1272,9 @@ const TOOLS = [
      const suivi = JSON.parse(JSON.stringify(p.suivi || [])); const label = String(i.courbe).slice(0,60);
      let m = suivi.find(x => x.label.toLowerCase() === label.toLowerCase()); if (!m){ m = {label, unite:String(i.unite||""), points:[]}; if (isFinite(i.cible)) m.cible = i.cible; suivi.push(m); }
      m.points = (m.points||[]).filter(x => x.d !== d).concat([{d, v}]); await writeDoc(i.projet, {suivi, maj:todayISO()}); return "ok"; }},
-  {name:"ajouter_echeance", description:"Ajoute une date importante (contrôle, rendez-vous) à un projet.", inputSchema:{type:"object", properties:{projet:str, texte:str, date:str, heure:str}, required:["projet","texte","date"]},
-   execute: async (i) => { const p = projetOu(i.projet); if (!/^\d{4}-\d{2}-\d{2}$/.test(i.date||"")) throw new Error("date au format AAAA-MM-JJ"); const e = {date:i.date, texte:String(i.texte).slice(0,200)}; if (i.heure) e.heure = String(i.heure).slice(0,5); await writeDoc(i.projet, {echeances:(p.echeances||[]).concat([e])}); return "ok"; }},
+  {name:"ajouter_echeance", description:"Ajoute une date importante (contrôle, rendez-vous). Avec un projet : dans ce projet. Sans projet (dentiste, anniversaire…) : dans l'agenda général.", inputSchema:{type:"object", properties:{projet:str, texte:str, date:str, heure:str}, required:["texte","date"]},
+   execute: async (i) => { if (!i.projet){ if (!/^\d{4}-\d{2}-\d{2}$/.test(i.date||"")) throw new Error("date au format AAAA-MM-JJ"); const r = {date:i.date, texte:String(i.texte).slice(0,200)}; if (i.heure) r.heure = String(i.heure).slice(0,5); await saveConfig({rendezvous:(CONFIG.rendezvous||[]).concat([r]).slice(-60)}); return "ok"; }
+     const p = projetOu(i.projet); if (!/^\d{4}-\d{2}-\d{2}$/.test(i.date||"")) throw new Error("date au format AAAA-MM-JJ"); const e = {date:i.date, texte:String(i.texte).slice(0,200)}; if (i.heure) e.heure = String(i.heure).slice(0,5); await writeDoc(i.projet, {echeances:(p.echeances||[]).concat([e])}); return "ok"; }},
   {name:"lire_agenda", description:"Lit les événements de son agenda Google entre deux dates (AAAA-MM-JJ, fin incluse, 120 jours maximum). Retourne une liste 'date heure · titre'.",
    inputSchema:{type:"object", properties:{debut:{type:"string", description:"Date de début AAAA-MM-JJ"}, fin:{type:"string", description:"Date de fin AAAA-MM-JJ"}}, required:["debut","fin"]},
    execute: async (inp) => {
@@ -1790,7 +1794,7 @@ function renderHabitudes(){
       const n = days.filter(d => doneOn(d, x.id)).length;
       const strip = h("span",{class:"strip", "aria-label":n+" jours sur "+N});
       for (const d of days) strip.append(h("i",{class:(doneOn(d, x.id) ? "on" : "")+(d === day ? " today" : ""), title:fmtDay(d,{weekday:"short"})}));
-      return h("li",{class:"task habit"}, h("i",{class:"pdot p-"+x.projet}),
+      return h("li",{class:"task habit"}, h("i",{class:"pdot p-"+hp(x)}),
         h("div",{style:"min-width:0"}, h("div",{class:"tx", text:x.texte}), h("div",{class:"sub"}, strip)),
         h("span",{class:"streak", text:n+"/"+N}));
     })))) : null;
