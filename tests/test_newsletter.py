@@ -196,3 +196,89 @@ def test_planifier_demande_accord_puis_lance(tmp_path, capsys):
     assert nl.planifier("07:30", conf, False, False, oui=True, systeme="Linux", lancer=lancer) == 0
     nouveau = appels[-1][1]
     assert "autre tache" in nouveau and nl.MARQUEUR_CRON in nouveau
+
+
+# ---------------------------------------------------------------- envoi par mail
+
+class FauxSMTP:
+    instances = []
+
+    def __init__(self, hote, port, context=None, timeout=None):
+        self.hote, self.port, self.tls, self.login_ok, self.envoyes = hote, port, False, None, []
+        FauxSMTP.instances.append(self)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def starttls(self, context=None):
+        self.tls = True
+
+    def login(self, user, mdp):
+        if mdp != "bon-mot-de-passe":
+            raise nl.smtplib.SMTPAuthenticationError(535, b"refuse")
+        self.login_ok = user
+
+    def send_message(self, msg):
+        self.envoyes.append(msg)
+
+
+CONF_MAIL = {"SMTP_HOTE": "smtp.exemple.fr", "SMTP_PORT": "465", "SMTP_UTILISATEUR": "lea@example.com",
+             "SMTP_MOT_DE_PASSE": "bon-mot-de-passe", "MAIL_DESTINATAIRE": "lea@example.com"}
+PAGE = "<html><head><style>b{color:red}</style></head><body><h1>Titre</h1><p>CAC 40 &amp; DAX</p></body></html>"
+
+
+def test_mail_html_et_texte_ssl():
+    FauxSMTP.instances.clear()
+    dest = nl.envoyer_mail(PAGE, "Sujet", dict(CONF_MAIL), smtp_ssl=FauxSMTP, smtp=None)
+    s = FauxSMTP.instances[0]
+    assert dest == "lea@example.com" and s.port == 465 and s.login_ok == "lea@example.com"
+    msg = s.envoyes[0]
+    assert msg["Subject"] == "Sujet"
+    types = [p.get_content_type() for p in msg.walk()]
+    assert "text/plain" in types and "text/html" in types
+    texte = msg.get_body(("plain",)).get_content()
+    assert "CAC 40 & DAX" in texte and "color:red" not in texte
+
+
+def test_mail_starttls_port_587():
+    FauxSMTP.instances.clear()
+    nl.envoyer_mail(PAGE, "S", dict(CONF_MAIL, SMTP_PORT="587"), smtp_ssl=None, smtp=FauxSMTP)
+    assert FauxSMTP.instances[0].tls is True
+
+
+def test_mail_mauvais_mot_de_passe_message_clair():
+    with pytest.raises(nl.ErreurNewsletter, match="mot de passe d'application") as x:
+        nl.envoyer_mail(PAGE, "S", dict(CONF_MAIL, SMTP_MOT_DE_PASSE="faux"), smtp_ssl=FauxSMTP)
+    assert "faux" not in str(x.value)
+
+
+def test_mail_pas_configure(monkeypatch, tmp_path):
+    monkeypatch.setenv("ALFRED_MAIL_ENV", str(tmp_path / "rien.env"))
+    with pytest.raises(nl.ErreurNewsletter, match="mail-configurer"):
+        nl.envoyer_mail(PAGE, "S")
+
+
+def test_mail_configurer_ecrit_hors_coffre(monkeypatch, tmp_path, capsys):
+    f = tmp_path / "secret" / "mail.env"
+    monkeypatch.setenv("ALFRED_MAIL_ENV", str(f))
+    monkeypatch.setitem(nl.FOURNISSEURS, "example.com", ("smtp.gmail.com", 465))
+    reponses = iter(["lea@example.com", ""])
+    assert nl.mail_configurer(entree=lambda _: next(reponses), secret=lambda _: "abcd efgh ijkl mnop") == 0
+    conf = nl.lire_mail()
+    assert conf["SMTP_HOTE"] == "smtp.gmail.com" and conf["SMTP_PORT"] == "465"
+    assert conf["SMTP_MOT_DE_PASSE"] == "abcdefghijklmnop" and conf["MAIL_DESTINATAIRE"] == "lea@example.com"
+    assert "abcd" not in capsys.readouterr().out
+
+
+def test_planifier_avec_envoi(tmp_path, monkeypatch, capsys):
+    cfg = tmp_path / "newsletter" / "config.json"
+    win = nl.commande_planification("07:30", tmp_path / "n.py", cfg, False, "Windows", "py", envoyer=True)
+    assert win[win.index("/TR") + 1].endswith("--envoyer")
+    cron = nl.commande_planification("07:30", tmp_path / "n.py", cfg, True, "Linux", "python3", envoyer=True)
+    assert "--envoyer # alfred-newsletter" in cron
+    monkeypatch.setenv("ALFRED_MAIL_ENV", str(tmp_path / "rien.env"))
+    with pytest.raises(nl.ErreurNewsletter, match="mail-configurer"):
+        nl.planifier("07:30", cfg, False, False, True, "Windows", lancer=None, envoyer=True)

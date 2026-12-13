@@ -2,8 +2,14 @@
 
     python newsletter.py init [--dossier newsletter]          crée newsletter/config.json (à ton goût)
     python newsletter.py generer [--config newsletter/config.json] [--mot mot.txt] [--hors-ligne donnees.json]
-    python newsletter.py planifier --heure 07:30 [--tous-les-jours] [--oui]
+    python newsletter.py generer --envoyer                    … et l'envoie par mail
+    python newsletter.py mail-configurer                      à lancer TOI-MÊME dans un terminal (mot de passe d'application)
+    python newsletter.py mail-tester                          envoie un mail d'essai
+    python newsletter.py planifier --heure 07:30 [--envoyer] [--tous-les-jours] [--oui]
     python newsletter.py planifier --retirer [--oui]
+
+Le mail part de TA boîte vers TA boîte (ou l'adresse choisie). Identifiants gardés hors du coffre,
+dans ~/.alfred/newsletter-mail.env (lisible par toi seul), jamais affichés.
 
 Règle absolue : jamais de conseil d'achat ou de vente. Chaque numéro porte « Pas un conseil en investissement ».
 Sans --oui, planifier montre seulement la commande (code 3).
@@ -12,6 +18,10 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import getpass
+import smtplib
+import ssl
+from email.message import EmailMessage
 import html
 import json
 import os
@@ -241,27 +251,158 @@ def generer(config: dict, dossier: Path, jour: dt.date | None = None, mot: str =
     return archiver(page, {"marches": dm, "actus": da}, dossier, jour)
 
 
+# ---------------------------------------------------------------- mail
+
+FOURNISSEURS = {  # domaine -> (serveur SMTP, port) ; 465 = SSL, 587 = STARTTLS
+    "gmail.com": ("smtp.gmail.com", 465), "googlemail.com": ("smtp.gmail.com", 465),
+    "outlook.com": ("smtp-mail.outlook.com", 587), "outlook.fr": ("smtp-mail.outlook.com", 587),
+    "hotmail.com": ("smtp-mail.outlook.com", 587), "hotmail.fr": ("smtp-mail.outlook.com", 587),
+    "live.com": ("smtp-mail.outlook.com", 587), "live.fr": ("smtp-mail.outlook.com", 587),
+    "yahoo.com": ("smtp.mail.yahoo.com", 465), "yahoo.fr": ("smtp.mail.yahoo.com", 465),
+    "icloud.com": ("smtp.mail.me.com", 587), "me.com": ("smtp.mail.me.com", 587),
+    "orange.fr": ("smtp.orange.fr", 465), "wanadoo.fr": ("smtp.orange.fr", 465),
+    "free.fr": ("smtp.free.fr", 465), "laposte.net": ("smtp.laposte.net", 465),
+}
+AIDE_MOT_DE_PASSE = {
+    "smtp.gmail.com": "Gmail : active la validation en 2 étapes, puis crée un « mot de passe d'application » sur "
+                      "https://myaccount.google.com/apppasswords (16 lettres). Ce n'est PAS ton mot de passe Gmail.",
+    "smtp.mail.yahoo.com": "Yahoo : Sécurité du compte > « Générer un mot de passe d'application ».",
+    "smtp.mail.me.com": "iCloud : https://account.apple.com > Connexion et sécurité > « Mots de passe pour app ».",
+    "smtp-mail.outlook.com": "Outlook/Hotmail : Microsoft peut refuser l'envoi par mot de passe ; si l'essai échoue, "
+                             "utilise une adresse Gmail pour l'envoi.",
+}
+
+
+def fichier_mail() -> Path:
+    return Path(os.environ.get("ALFRED_MAIL_ENV") or Path.home() / ".alfred" / "newsletter-mail.env")
+
+
+def lire_mail() -> dict:
+    f = fichier_mail()
+    if not f.exists():
+        return {}
+    conf = {}
+    for ligne in f.read_text(encoding="utf-8").splitlines():
+        if "=" in ligne and not ligne.lstrip().startswith("#"):
+            k, v = ligne.split("=", 1)
+            conf[k.strip()] = v.strip()
+    return conf
+
+
+def ecrire_mail(conf: dict) -> Path:
+    f = fichier_mail()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as h:
+        h.write("# Newsletter Alfred : identifiants d'envoi. Ne partage jamais ce fichier.\n")
+        h.writelines(f"{k}={v}\n" for k, v in conf.items())
+    try:
+        os.chmod(f, 0o600)
+    except OSError:
+        pass
+    return f
+
+
+def serveur_pour(adresse: str) -> tuple[str, int] | None:
+    return FOURNISSEURS.get(adresse.rsplit("@", 1)[-1].lower().strip())
+
+
+def texte_brut(page: str) -> str:
+    t = re.sub(r"(?is)<(style|script)\b.*?</\1>", "", page)
+    t = re.sub(r"(?i)<br\s*/?>|</(p|li|tr|h[1-6]|div|section)>", "\n", t)
+    t = html.unescape(re.sub(r"<[^>]+>", " ", t))
+    return "\n".join(l.strip() for l in re.sub(r"[ \t]+", " ", t).splitlines() if l.strip())
+
+
+def construire_mail(page: str, sujet: str, expediteur: str, destinataire: str) -> EmailMessage:
+    m = EmailMessage()
+    m["Subject"], m["From"], m["To"] = sujet, expediteur, destinataire
+    m.set_content(texte_brut(page))
+    m.add_alternative(page, subtype="html")
+    return m
+
+
+def envoyer_mail(page: str, sujet: str, conf: dict | None = None, smtp_ssl=smtplib.SMTP_SSL,
+                 smtp=smtplib.SMTP) -> str:
+    conf = conf if conf is not None else lire_mail()
+    manque = [k for k in ("SMTP_HOTE", "SMTP_PORT", "SMTP_UTILISATEUR", "SMTP_MOT_DE_PASSE") if not conf.get(k)]
+    if manque:
+        raise ErreurNewsletter("Envoi par mail pas encore réglé : lance `newsletter.py mail-configurer` "
+                               "toi-même dans un terminal.")
+    hote, port = conf["SMTP_HOTE"], int(conf["SMTP_PORT"])
+    user, mdp = conf["SMTP_UTILISATEUR"], conf["SMTP_MOT_DE_PASSE"]
+    dest = conf.get("MAIL_DESTINATAIRE") or user
+    msg = construire_mail(page, sujet, user, dest)
+    ctx = ssl.create_default_context()
+    try:
+        if port == 465:
+            with smtp_ssl(hote, port, context=ctx, timeout=30) as s:
+                s.login(user, mdp)
+                s.send_message(msg)
+        else:
+            with smtp(hote, port, timeout=30) as s:
+                s.starttls(context=ctx)
+                s.login(user, mdp)
+                s.send_message(msg)
+    except smtplib.SMTPAuthenticationError:
+        raise ErreurNewsletter("Connexion refusée par la boîte mail : il faut un « mot de passe d'application », "
+                               "pas ton mot de passe habituel. Relance `newsletter.py mail-configurer`.") from None
+    except (smtplib.SMTPException, OSError) as x:
+        raise ErreurNewsletter(f"Le mail n'est pas parti ({type(x).__name__}). Vérifie ta connexion, "
+                               "puis `newsletter.py mail-tester`.") from None
+    return dest
+
+
+def mail_configurer(entree=input, secret=getpass.getpass) -> int:
+    print("Réglage de l'envoi par mail. Ton mot de passe ne s'affiche pas et reste sur cet ordinateur,\n"
+          f"dans {fichier_mail()} (jamais dans le coffre).\n")
+    adresse = entree("Ton adresse mail (celle qui envoie) : ").strip()
+    if "@" not in adresse:
+        print("Adresse invalide.", file=sys.stderr)
+        return 1
+    srv = serveur_pour(adresse)
+    if srv:
+        hote, port = srv
+    else:
+        hote = entree("Serveur SMTP de ta boîte (ex. smtp.exemple.fr) : ").strip()
+        port = int(entree("Port (465 ou 587) : ").strip() or "465")
+    if hote in AIDE_MOT_DE_PASSE:
+        print("\n" + AIDE_MOT_DE_PASSE[hote] + "\n")
+    mdp = secret("Mot de passe d'application (invisible) : ").strip().replace(" ", "")
+    dest = entree(f"Adresse qui reçoit la newsletter [Entrée = {adresse}] : ").strip() or adresse
+    f = ecrire_mail({"SMTP_HOTE": hote, "SMTP_PORT": str(port), "SMTP_UTILISATEUR": adresse,
+                     "SMTP_MOT_DE_PASSE": mdp, "MAIL_DESTINATAIRE": dest})
+    print(f"Enregistré dans {f}. Teste maintenant : newsletter.py mail-tester")
+    return 0
+
+
+def sujet_du_jour(config: dict, jour: dt.date) -> str:
+    return f"{config.get('titre', 'Ma lettre des marchés')} — {date_fr(jour)}"
+
+
 # ---------------------------------------------------------------- planification
 
 def commande_planification(heure: str, script: Path, config: Path, tous_les_jours: bool,
-                           systeme: str | None = None, python: str | None = None) -> list[str] | str:
+                           systeme: str | None = None, python: str | None = None,
+                           envoyer: bool = False) -> list[str] | str:
     if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", heure):
         raise ErreurNewsletter("Heure au format HH:MM, par exemple 07:30.")
     systeme = systeme or platform.system()
     python = python or sys.executable
+    option = " --envoyer" if envoyer else ""
     if systeme == "Windows":
-        action = f'"{python}" "{script}" generer --config "{config}"'
+        action = f'"{python}" "{script}" generer --config "{config}"{option}'
         cmd = ["schtasks", "/Create", "/TN", NOM_TACHE, "/TR", action, "/ST", heure, "/F"]
         cmd[2:2] = ["/SC", "DAILY"] if tous_les_jours else ["/SC", "WEEKLY", "/D", "MON,TUE,WED,THU,FRI"]
         return cmd
     h, m = heure.split(":")
     jours = "*" if tous_les_jours else "1-5"
     return (f'{int(m)} {int(h)} * * {jours} cd "{config.parent.parent}" && "{python}" "{script}" generer '
-            f'--config "{config}" {MARQUEUR_CRON}')
+            f'--config "{config}"{option} {MARQUEUR_CRON}')
 
 
 def planifier(heure: str | None, config: Path, tous_les_jours: bool, retirer: bool, oui: bool,
-              systeme: str | None = None, lancer=subprocess.run) -> int:
+              systeme: str | None = None, lancer=subprocess.run, envoyer: bool = False) -> int:
     systeme = systeme or platform.system()
     script = Path(__file__).resolve()
     if retirer:
@@ -269,7 +410,9 @@ def planifier(heure: str | None, config: Path, tous_les_jours: bool, retirer: bo
     else:
         if not heure:
             raise ErreurNewsletter("Donne l'heure : --heure 07:30")
-        cmd = commande_planification(heure, script, config.resolve(), tous_les_jours, systeme)
+        if envoyer and not lire_mail():
+            raise ErreurNewsletter("Règle d'abord l'envoi par mail : `newsletter.py mail-configurer` dans un terminal.")
+        cmd = commande_planification(heure, script, config.resolve(), tous_les_jours, systeme, envoyer=envoyer)
     affichage = " ".join(f'"{c}"' if " " in c else c for c in cmd) if isinstance(cmd, list) else cmd
     if not oui:
         print(("Retirer" if retirer else "Programmer") + " la newsletter :")
@@ -289,7 +432,8 @@ def planifier(heure: str | None, config: Path, tous_les_jours: bool, retirer: bo
         if r.returncode != 0:
             raise ErreurNewsletter(f"crontab a refusé : {r.stderr.strip()}")
     print("Planification retirée." if retirer else f"Newsletter programmée à {heure}"
-          + (" tous les jours." if tous_les_jours else " du lundi au vendredi."))
+          + (" tous les jours" if tous_les_jours else " du lundi au vendredi")
+          + (", envoyée par mail." if envoyer else "."))
     return 0
 
 
@@ -305,7 +449,10 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--mot", type=Path, help="fichier texte : le mot du jour (factuel, jamais un conseil)")
     g.add_argument("--hors-ligne", type=Path, help="données déjà collectées (JSON), sans réseau")
     g.add_argument("--date", help="AAAA-MM-JJ (par défaut aujourd'hui)")
+    g.add_argument("--envoyer", action="store_true", help="envoie aussi le numéro par mail")
+    s.add_parser("mail-configurer"); s.add_parser("mail-tester")
     pl = s.add_parser("planifier"); pl.add_argument("--heure"); pl.add_argument("--tous-les-jours", action="store_true")
+    pl.add_argument("--envoyer", action="store_true", help="chaque numéro part aussi par mail")
     pl.add_argument("--retirer", action="store_true"); pl.add_argument("--oui", action="store_true")
     pl.add_argument("--config", type=Path, default=Path("newsletter/config.json"))
     a = p.parse_args(argv)
@@ -330,9 +477,21 @@ def main(argv: list[str] | None = None) -> int:
             jour = dt.date.fromisoformat(a.date) if a.date else None
             f = generer(config, dossier, jour, mot, hl)
             print(f"Newsletter prête : {f}")
+            if a.envoyer:
+                dest = envoyer_mail(f.read_text(encoding="utf-8"), sujet_du_jour(config, jour or dt.date.today()))
+                print(f"Envoyée par mail à {dest}.")
+            return 0
+        if a.cmd == "mail-configurer":
+            return mail_configurer()
+        if a.cmd == "mail-tester":
+            page = ("<!DOCTYPE html><html lang=\"fr\"><meta charset=\"utf-8\"><body style=\"font-family:system-ui\">"
+                    "<h2>Ça marche !</h2><p>Ta newsletter Alfred arrivera ici, à l'heure choisie.</p>"
+                    f"<p><small>{e(AVERTISSEMENT)}</small></p></body></html>")
+            dest = envoyer_mail(page, "Alfred : mail d'essai de ta newsletter")
+            print(f"Mail d'essai envoyé à {dest}. Regarde ta boîte (et les spams).")
             return 0
         if a.cmd == "planifier":
-            return planifier(a.heure, a.config, a.tous_les_jours, a.retirer, a.oui)
+            return planifier(a.heure, a.config, a.tous_les_jours, a.retirer, a.oui, envoyer=a.envoyer)
     except ErreurNewsletter as e_:
         print(f"Erreur : {e_}", file=sys.stderr)
         return 1

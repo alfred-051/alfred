@@ -79,7 +79,7 @@ def test_installer_puis_retirer_proprement(alfred_mod, coffre):
     dossier = coffre / ".claude/skills/newsletter-finance"
     assert (dossier / "SKILL.md").exists() and (dossier / "scripts/newsletter.py").exists()
     etat = alf.etat()["modules"]["newsletter-finance"]
-    assert etat["version"] == "1.0.0" and "scripts/newsletter.py" in etat["fichiers"]
+    assert etat["version"] == "1.1.0" and "scripts/newsletter.py" in etat["fichiers"]
     (dossier / "scripts" / "__pycache__").mkdir()
     (dossier / "scripts" / "__pycache__" / "x.pyc").write_bytes(b"0")
     assert alf.cmd_retirer("newsletter-finance", oui=True) == 0
@@ -189,22 +189,22 @@ def test_etat_et_mise_a_jour(alfred_mod, coffre, tmp_path):
     perso = coffre / ".claude/skills/newsletter-finance/modele.html"
     perso.write_text("<!-- mon modèle -->", encoding="utf-8")
     alf.cmd_etat()
-    assert "newsletter-finance 1.0.0" in out.getvalue() and "modifié" in out.getvalue()
+    assert "newsletter-finance 1.1.0" in out.getvalue() and "modifié" in out.getvalue()
 
     # Nouvelle version publiée (catalogue distant + module)
     (faux / "modules/newsletter-finance/module.json").write_text(
-        '{"id": "newsletter-finance", "version": "1.1.0"}', encoding="utf-8")
+        '{"id": "newsletter-finance", "version": "1.2.0"}', encoding="utf-8")
     (faux / "modules/newsletter-finance/NOUVEAU.txt").write_text("nouveau", encoding="utf-8")
     cat_distant = faux / "mon-cerveau/.claude/alfred/catalogue.json"
     cat = json.loads(cat_distant.read_text(encoding="utf-8"))
     cat["version"] = "2.0.1"
-    next(m for m in cat["modules"] if m["id"] == "newsletter-finance")["version"] = "1.1.0"
+    next(m for m in cat["modules"] if m["id"] == "newsletter-finance")["version"] = "1.2.0"
     cat_distant.write_text(json.dumps(cat), encoding="utf-8")
 
     assert alf.cmd_mettre_a_jour(None, oui=False) == alfred_mod.CODE_CONFIRMATION
-    assert alf.etat()["modules"]["newsletter-finance"]["version"] == "1.0.0"
-    assert alf.cmd_mettre_a_jour(None, oui=True) == 0
     assert alf.etat()["modules"]["newsletter-finance"]["version"] == "1.1.0"
+    assert alf.cmd_mettre_a_jour(None, oui=True) == 0
+    assert alf.etat()["modules"]["newsletter-finance"]["version"] == "1.2.0"
     assert (coffre / ".claude/skills/newsletter-finance/NOUVEAU.txt").exists()
     assert "mon modèle" not in perso.read_text(encoding="utf-8")
     gardes = list((coffre / "90-archives/modules-retires").rglob("modele.html"))

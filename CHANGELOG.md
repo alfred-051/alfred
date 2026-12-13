@@ -4,6 +4,8 @@
 - Installation plus rapide : un seul grand message explique tout et pose toutes les questions ; on répond en une fois, Alfred ne relance que s'il manque l'essentiel (prénom, un projet et son petit pas), puis installe tout d'un coup.
 - Les accords (graphify, Google Agenda) et l'annonce de la mise à jour automatique sont dans ce même message.
 - Ce message présente aussi les installations en plus pour le quotidien (studio vidéo, newsletter finance…, tirées du catalogue) : on écrit leur nom dans la même réponse et elles s'installent à la fin. Il rappelle que tout se personnalise, rien n'est figé.
+- Le grand message explique qu'Alfred est une plateforme qui rend Claude plus précis et économe, chiffres mesurés à l'appui (99 % de tokens en moins pour retrouver une info, 83 à 94 % pour un module au repos).
+- Newsletter finance 1.1.0 : envoi par mail chaque matin à l'heure choisie (`--envoyer`, `mail-configurer`, `mail-tester`) depuis sa propre boîte ; le mot de passe d'application est tapé par l'utilisateur lui-même et rangé hors du coffre (`~/.alfred/newsletter-mail.env`), jamais vu par Claude.
 
 ## 2.0.0 (12/12/2026)
 - Alfred devient une plateforme de modules à la carte : catalogue (`catalogue.json`) et outil `alfred.py` (catalogue, infos, installer, retirer, etat, mettre-a-jour, accueil), sans dépendance.
