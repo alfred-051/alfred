@@ -18,6 +18,7 @@ Outil : `PY .claude/alfred/alfred.py <commande>` (PY = la commande Python qui ma
 | `mettre-a-jour [<id>]` | nouvelles versions ; avec `--oui` les installe |
 
 ## Premier lancement (le démarrage dit « accueil Alfred à montrer »)
+Si l'installation vient de poser la question des modules (réponse dans `alfred/installation-reponses.md`), ne remontre pas l'accueil : installe ce qui a été choisi, puis `accueil --fait`.
 1. Lance `accueil` et recopie le texte tel quel (pas de résumé : c'est le mode d'emploi).
 2. La personne coche ce qu'elle veut. Pour chaque module choisi, UN À LA FOIS : `infos <id>`, résume en 2 lignes (ce qu'il fait, coût, prérequis manquants), demande « je l'installe ? ».
 3. Sur un oui : `installer <id> --oui`. Dis le premier pas affiché.
