@@ -55,6 +55,27 @@ export const Scene3D = () => {
 };
 ```
 
+## Les 5 couches du réalisme (à ajouter dans chaque scène)
+```tsx
+import {EffectComposer, Bloom, Noise, Vignette} from "@react-three/postprocessing";   // npm i @react-three/postprocessing
+// 1. Matières : <meshStandardMaterial color="#8a6a4a" roughness={0.6} metalness={0.1} />, une rugosité par matière
+// 2. Une lumière visible : la lampe ou l'écran EST dans l'image ; chaude (#ffb36b) + contre-lumière froide (#4a7dff)
+<pointLight position={[1, 2, 0]} color="#ffb36b" intensity={8} distance={6} castShadow />
+<directionalLight position={[-3, 2, -4]} color="#4a7dff" intensity={0.8} />
+// 3. Brouillard : <fog attach="fog" args={["#0b0d14", 4, 14]} />
+// 4. Sol qui reflète : <meshStandardMaterial roughness={0.25} metalness={0.4} /> sur le plan du sol
+// 5. Post-traitement, en dernier dans le ThreeCanvas :
+<EffectComposer><Bloom intensity={0.9} luminanceThreshold={0.6} /><Noise opacity={0.05} /><Vignette darkness={0.6} /></EffectComposer>
+```
+Fil de fer blanc sur noir (le plus rapide) : `new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 20), new THREE.LineBasicMaterial({color: "white"}))` + Bloom.
+
+## Animer comme un pro (easing, décalage, anticipation)
+```tsx
+import {Easing, interpolate} from "remotion";
+const y = interpolate(frame, [d, d + 6, d + 20], [0, -0.1, 1.2], {easing: Easing.inOut(Easing.cubic), extrapolateLeft: "clamp", extrapolateRight: "clamp"}); // petit recul, puis le saut
+objets.map((o, i) => <Objet key={i} depart={d + i * 3} />);   // décalage de 3 images, jamais tous ensemble
+```
+
 ## Les pièges (appris en vrai)
 - **Charger avec `useLoader`**, jamais `useEffect` + `setState` : sinon Remotion capture l'image avant que le modèle soit chargé (image vide).
 - **`mixer.setTime(frame / fps)`** à chaque image : l'animation doit dépendre de l'image, pas du temps réel, sinon chaque rendu est différent.

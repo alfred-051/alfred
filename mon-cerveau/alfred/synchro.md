@@ -12,7 +12,9 @@ Outil `ArtifactData`, avec ce lien comme `url` :
    Nouveau projet : crée le document ET ajoute `{id, label, short, mots}` à `pages` dans le document `config/page` (rien à republier).
    La page peut elle-même créer des projets, tâches, habitudes et chiffres : s'il manque une note pour un projet créé dans la page, crée-la dans 10-projets/.
    Habitudes : document `habitudes/config` {items:[{id, texte, projet}]}. Ne modifie pas `habitudes_log`.
-3. `set` d'un document dans `journal` : id = date-heure (ex. 2026-11-21T19-00), `at` (ISO UTC), `items` [{projet, texte}] : une ligne courte par nouveauté.
+3. **Idées notées dans la page** : `list` de la collection `idees`. Pour chaque idée avec `range: false` : crée une note `00-inbox/<AAAA-MM-JJ>-<3-mots>.md` (en-tête habituel, `type: ressource`, `statut: actif`, ses mots tels quels), puis `update` de l'idée avec `range: true`. Ne supprime jamais une idée.
+4. **Programme de la semaine** : si le dernier fichier de 50-programmes/ a changé, `set` du document `programmes/actuel` {titre: "Programme de la semaine du <date>", texte: <le texte, 4 000 signes au plus>, maj}. La page l'affiche sur l'accueil.
+5. `set` d'un document dans `journal` : id = date-heure (ex. 2026-11-21T19-00), `at` (ISO UTC), `items` [{projet, texte}] : une ligne courte par nouveauté.
 
 ## Cas 2 : Alfred en page locale (alfred/alfred.html)
 Réécris `alfred/alfred-data.js` en gardant `window.Alfred = { ... };` (JSON valide après le =) :

@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "source_catalogue": {"depot": "alfred-051/alfred", "ref": "main", "dossier": "mon-cerveau/.claude/alfred"},
   "modules": [
     {
@@ -56,9 +56,9 @@
       "id": "studio-video",
       "nom": "Studio vidéo (TikTok, Reels, Shorts)",
       "type": "module",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "resume": "Du sujet à la publication + analyse de comptes (médiane, vidéos à 3x) et rétention seconde par seconde.",
-      "description": "Tout le savoir appris en vrai pour des vidéos courtes verticales : 10 règles appuyées sur des études, sujet, hooks, script, voix (texte envoyé en un seul bloc, pauses mesurées avant le montage), montage qui bouge tout le temps (motion design, 3D dessin animé rendue en minutes dans Remotion), son, prédiction étape par étape, publication. Avec du code : analyser un compte avec yt-dlp (vues, médiane, vidéos à 3x la médiane), une grille de rétention seconde par seconde à remplir depuis tes captures TikTok Studio / Instagram, un mesureur de voix (pauses longues, part de silence, verdict avant de monter) et un assistant API Meta (connexion expliquée pas à pas, jeton gardé hors du coffre, stats des Reels, publication d'un Reel seulement après ton oui). Plus une liste de comptes de référence à étudier.",
+      "description": "Tout le savoir appris en vrai pour des vidéos courtes verticales : 10 règles appuyées sur des études, sujet, hooks, script, voix (texte envoyé en un seul bloc, pauses mesurées avant le montage), montage qui bouge tout le temps (motion design, 3D rendue en minutes dans Remotion, réaliste grâce à 5 couches, une image par idée, les 6 principes d'animation), son, prédiction étape par étape, publication. Avec du code : analyser un compte avec yt-dlp (vues, médiane, vidéos à 3x la médiane), une grille de rétention seconde par seconde à remplir depuis tes captures TikTok Studio / Instagram, un mesureur de voix (pauses longues, part de silence, verdict avant de monter) et un assistant API Meta (connexion expliquée pas à pas, jeton gardé hors du coffre, stats des Reels, publication d'un Reel seulement après ton oui). Plus une liste de comptes de référence à étudier.",
       "installe": [".claude/skills/studio-video/ : SKILL.md, references/ (montage, 3D dans Remotion, comptes de référence), scripts/ (analyser_compte.py, grille_retention.py, mesurer_voix.py, meta_connexion.py)"],
       "auteur": "Alfred (alfred-051)",
       "licence": "MIT",
@@ -72,8 +72,8 @@
         {"nom": "Compte Instagram pro + app Meta", "pourquoi": "stats et publication par l'API", "optionnel": true, "aide": "python .claude/skills/studio-video/scripts/meta_connexion.py guide"}
       ],
       "premier_pas": "dis « analyse mon compte » avec le lien de ton compte, ou « trouve un sujet de vidéo ».",
-      "tokens": {"repos": 144, "usage": 2832},
-      "taille_ko": 52
+      "tokens": {"repos": 144, "usage": 3274},
+      "taille_ko": 56
     },
     {
       "id": "newsletter-finance",

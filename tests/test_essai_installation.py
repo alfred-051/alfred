@@ -57,7 +57,7 @@ def test_parcours_complet(tmp_path):
     assert "Pas un conseil en investissement" in page and "CAC 40" in page
 
     code, out = lancer([outil, "etat"], coffre)
-    assert code == 0 and "studio-video 1.1.0" in out and "newsletter-finance 1.4.0" in out and "budget 1.0.0" in out
+    assert code == 0 and "studio-video 1.2.0" in out and "newsletter-finance 1.4.0" in out and "budget 1.0.0" in out
 
     for m in ("studio-video", "newsletter-finance", "budget"):
         code, out = lancer([outil, "retirer", m, "--oui"], coffre)

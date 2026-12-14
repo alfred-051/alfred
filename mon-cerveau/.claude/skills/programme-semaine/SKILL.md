@@ -13,6 +13,9 @@ description: Écrire le programme de la semaine suivante (jour par jour, 3 prior
    - jour par jour : activités fixes, puis 1 à 3 tâches concrètes (jamais floues) ;
    - révisions : J-3 comprendre, J-2 se tester, J-1 revoir ses erreurs ;
    - au plus 2 h de travail perso par jour en semaine ; 1 créneau « tester un truc nouveau » ; du temps libre le week-end ;
-   - une case [ ] devant chaque tâche ; le dimanche : « Bilan + programme (30 min) ».
+   - une case [ ] devant chaque tâche ; le dimanche : « Bilan + programme (30 min) » ;
+   - en bas, **Actif / Passif** : deux colonnes par domaine (cours, projets, sport…) : ACTIF = ce qui demande son temps et sa tête, PASSIF = ce qui avance sans lui (Claude, Alfred, tâches planifiées). Le but : voir où part son temps et ce qu'on peut encore confier ;
+   - s'il travaille avec Claude sur un projet, propose un bloc **« Lancer puis réviser »** : 5 min pour lancer Claude avec un message tout prêt (« Je révise 30 minutes. Fais … Ne publie rien. Garde tes questions pour la fin. »), 30 min de travail téléphone loin, 10 min pour valider ce que Claude a fait.
 5. Si le connecteur Google Agenda est disponible, propose d'y mettre les contrôles et rendez-vous avec un rappel 30 min avant (seulement après accord).
-6. Réponds avec le chemin du fichier et les 3 priorités.
+6. Page Alfred en ligne (`alfred/alfred-url.txt`) : écris aussi le document `programmes/actuel` {titre, texte, maj} (voir `alfred/synchro.md`) : il s'affiche sur l'accueil de la page.
+7. Réponds avec le chemin du fichier et les 3 priorités.

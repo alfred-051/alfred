@@ -214,6 +214,7 @@ h2{font-size:15px;letter-spacing:-.005em}
 .fact .v.neg{color:var(--red-hi,#ff8a92)}
 .bd-in{display:block;width:100%;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);font-size:16px}
 .btn.on{background:var(--red);border-color:var(--red-hi,var(--red));color:#fff}
+.idees{margin:10px 0 0;padding-left:18px;font-size:14px}.idees li{margin:4px 0;overflow-wrap:anywhere}
 .bd-t{width:100%;border-collapse:collapse;font-size:13px}
 .bd-c{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;overflow-wrap:anywhere}
 .bd-c.r{text-align:right;white-space:nowrap}.bd-c.plus{color:#2fbf71}.bd-c.moins{color:#ef5b67}
@@ -419,7 +420,7 @@ h2{font-size:15px;letter-spacing:-.005em}
   .addrow input[type=date]{width:100%}
   .card-h{padding:14px 16px 0}
   .card-b{padding:12px 16px 16px}
-  .tabbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;
+  .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(58px,1fr);overflow-x:auto;scrollbar-width:none;position:fixed;left:0;right:0;bottom:0;z-index:20;
     background:rgba(16,12,13,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
     padding:7px max(6px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;text-decoration:none;color:var(--dim);font-size:10.5px;font-weight:500;border-radius:10px;min-width:0}
@@ -434,7 +435,7 @@ h2{font-size:15px;letter-spacing:-.005em}
 .weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:end;height:150px}
 .weeks div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
 .weeks i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--red-hi),var(--red));min-height:2px}
-@media (max-width:760px){.tabbar{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(64px,1fr);overflow-x:auto}}
+.tabbar::-webkit-scrollbar{display:none}
 </style>
 
 <div class="app">
@@ -521,7 +522,7 @@ const S = {
   projets:new Map(), journal:[], dbState:"loading", canWrite:false, editingNext:null, pendingRender:false,
   cal:{state:"loading", code:null, events:[], storedAt:null},
   calMonth:null, calDay:null, lastSeen:null,
-  habits:[], hlog:new Map(), editHabits:false, ops:[]
+  habits:[], hlog:new Map(), editHabits:false, ops:[], idees:[], prog:null
 };
 let toolsMax = 20, dl = null, db = null, mcp = null, sample = null, toolsOk = false, sampleState = "loading";
 
@@ -1031,6 +1032,28 @@ function renderBudget(){
           cell("td", n ? m.texte : m.texte+" (déplacé : "+euros(Math.round(m.plus*100)/100)+")"),
           cell("td", n > 0 ? euros(n) : "", true, "plus"), cell("td", n < 0 ? euros(-n) : "", true, "moins")); }))) : h("div",{class:"empty"}, "Rien encore."))));
 }
+/* ---------- Idées (du téléphone au coffre) et programme de la semaine ---------- */
+function addIdea(texte){
+  const tx = String(texte||"").trim().slice(0,2000);
+  if (!tx) return Promise.resolve();
+  const id = todayISO()+"-"+Date.now().toString(36);
+  return writeAt("idees/"+id, () => db.doc("idees/"+id).set({texte:tx, at:new Date().toISOString(), range:false}));
+}
+function ideaCard(){
+  if (!S.canWrite) return null;
+  const inp = h("textarea",{class:"bd-in", rows:"2", placeholder:"Une idée ? Écris-la ici.", "aria-label":"Nouvelle idée", style:"resize:vertical"});
+  const save = () => { const v = inp.value; if (!v.trim()) return; inp.value = ""; inp.blur(); addIdea(v).then(() => { toast("Idée notée."); render(); }).catch(() => { inp.value = v; }); };
+  return h("section",{class:"card"},
+    h("div",{class:"card-h"}, h("h2",{text:"Noter une idée"}), h("span",{class:"small", text:"Rangée dans ton coffre"})),
+    h("div",{class:"card-b"}, inp, h("button",{class:"btn", type:"button", text:"Ajouter", onclick:save}),
+      S.idees.length ? h("ul",{class:"idees"}, S.idees.slice(0,4).map(i => h("li",null, h("span",{text:i.texte}), h("span",{class:"small", text: i.range ? "  · rangée" : "  · en attente"})))) : null));
+}
+function progCard(){
+  if (!S.prog || !S.prog.texte) return null;
+  return h("section",{class:"card"},
+    h("div",{class:"card-h"}, h("h2",{text:S.prog.titre || "Programme de la semaine"})),
+    h("div",{class:"card-b"}, h("p",{style:"white-space:pre-wrap;overflow-wrap:anywhere;margin:0", text:S.prog.texte})));
+}
 function renderAccueil(){
   const projets = sorted();
   const open = [];
@@ -1049,13 +1072,14 @@ function renderAccueil(){
       s3),
     dataBanner(),
     installCard(),
+    progCard(),
     agendaCard(null),
     sinceCard(),
     phoneCard(),
     projets.length ? h("section",{class:"tiles", "aria-label":"Projets"}, projets.map(tileFor)) : null,
     h("div",{class:"grid2"},
       h("div",{class:"col"}, chatPanel()),
-      h("div",{class:"col"}, todoCard)));
+      h("div",{class:"col"}, todoCard, ideaCard())));
 }
 
 /* ---------- Chat (garde son état entre les rendus) ---------- */
@@ -1371,7 +1395,8 @@ function contextBlock(){
   const hab = S.habits.map(x => (doneOn(today, x.id) ? "[x] " : "[ ] ")+x.texte+" (série de "+streak(x.id)+" j, id "+x.id+")");
   const now = new Date().toLocaleString("fr-FR",{timeZone:TZ,weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
   const budget = BUDGET ? "\nBudget (enveloppes) : "+BUDGET.enveloppes.map(e => e.nom+" ["+e.id+"] "+euros(solde(e.id))).join(", ")+". "+regleTexte()+" Raisons de dépense : "+BUDGET.raisons.map(r => r[0]+" → "+r[1]).join(" ; ")+"." : "";
-  return budget+"\n\nNous sommes le "+now+" (heure de Paris).\nHabitudes quotidiennes d'aujourd'hui :\n"+(hab.join("\n") || "aucune")+"\nAgenda Google : "+(S.cal.state === "ok" ? "lu" : "non disponible")+".\nAgenda des 14 prochains jours :\n"+agenda.join("\n")+
+  const prog = S.prog && S.prog.texte ? "\nProgramme de la semaine :\n"+String(S.prog.texte).slice(0,4000) : "";
+  return budget+prog+"\n\nNous sommes le "+now+" (heure de Paris).\nHabitudes quotidiennes d'aujourd'hui :\n"+(hab.join("\n") || "aucune")+"\nAgenda Google : "+(S.cal.state === "ok" ? "lu" : "non disponible")+".\nAgenda des 14 prochains jours :\n"+agenda.join("\n")+
     "\n\nDernières mises à jour faites par Claude :\n"+journal.join("\n")+"\n\nProjets (JSON) :\n"+JSON.stringify(data).slice(0,60000);
 }
 const rules = () =>
@@ -1385,6 +1410,7 @@ const rules = () =>
 "- Pas de conseil d'investissement, pas de conseil médical, aucun achat proposé.\n"+
 "- Ne demande jamais de mot de passe ni de donnée bancaire.\n"+
 "- Quand un message commence par [voix], réponds en 2 ou 3 phrases, sans liste, symbole ni emoji.\n"+
+"- Quand "+qui()+" donne une idée ou dit « note ça », utilise noter_idee avec ses mots.\n"+
 "- Les outils modifient la page (tâches, habitudes, projets, chiffres, échéances, couleurs). Utilise-les quand "+qui()+" le demande clairement, puis dis en une phrase ce que tu as fait. Ne supprime que ce qui est demandé.\n"+
 (BUDGET ? "- Budget : quand "+qui()+" dit avoir dépensé ou reçu de l'argent, utilise noter_depense ou noter_rentree, avec le montant et la raison. Tu ne juges pas ses dépenses et tu ne donnes aucun conseil financier ou d'investissement.\n" : "")+
 "- Ce que les outils ne font pas (installer, ranger les notes, changer le code) : à demander à Claude Code dans le dossier mon-cerveau.";
@@ -1400,6 +1426,8 @@ const TOOLS = [
    execute: async (i) => { if (!/^#[0-9a-f]{6}$/i.test(i.couleur||"")) throw new Error("couleur au format #rrggbb"); await saveConfig({theme:{accent:i.couleur, clair: typeof i.clair === "boolean" ? i.clair : !!(CONFIG.theme||{}).clair}}); return "ok"; }},
   {name:"ajouter_habitude", description:"Ajoute une habitude quotidienne.", inputSchema:{type:"object", properties:{texte:str, projet:str}, required:["texte"]},
    execute: async (i) => { const t = String(i.texte||"").trim(); if (!t) throw new Error("texte vide"); await addHabit(t, String(i.projet||"")); return "ok"; }},
+  {name:"noter_idee", description:"Note une idée pour qu'elle soit rangée dans le coffre (00-inbox) à la prochaine synchro. Garde ses mots. Retourne 'ok'.", inputSchema:{type:"object", properties:{texte:{type:"string", description:"L'idée, telle qu'elle a été dite"}}, required:["texte"]},
+   execute: async (i) => { const tx = String(i.texte||"").trim(); if (!tx) throw new Error("texte vide"); await addIdea(tx); return "ok"; }},
   {name:"noter_depense", description:"Budget : note une dépense (montant positif en euros) dans une enveloppe. Retourne le nouveau solde.", inputSchema:{type:"object", properties:{enveloppe:str, montant:{type:"number"}, texte:{type:"string", description:"Pour quoi, court"}}, required:["enveloppe","montant","texte"]},
    execute: async (i) => { if (!BUDGET) throw new Error("budget non activé"); const env = String(i.enveloppe||""); await addOp(env, -Math.abs(Number(i.montant)), i.texte); return "ok, solde "+envNom(env)+" : "+euros(solde(env)); }},
   {name:"noter_rentree", description:"Budget : note de l'argent reçu (montant en euros) ; il est réparti tout seul selon la règle du budget. Retourne la répartition.", inputSchema:{type:"object", properties:{montant:{type:"number"}, texte:{type:"string", description:"D'où vient l'argent"}}, required:["montant","texte"]},
@@ -1469,7 +1497,7 @@ async function send(spoken){
   if (voice) input[input.length-1].content = "[voix] "+text;
   const speakIt = voice || (voiceReplies && !!ttsApi);
   const opts = {signal:ctl.signal, onText:({text}) => { b.classList.remove("thinking"); b.textContent = text; msgsEl.scrollTop = msgsEl.scrollHeight; if (speakIt) feedSpeech(text, false); }};
-  if (toolsOk){ let l = (S.canWrite ? TOOLS : TOOLS.filter(t => t.name === "lire_agenda")).filter(t => mcp || t.name !== "lire_agenda").filter(t => BUDGET || !/^noter_(depense|rentree)$/.test(t.name)); const ordre = ["ajouter_tache","cocher_tache","cocher_habitude","ajouter_habitude","changer_theme","creer_projet","modifier_projet","ajouter_chiffre","ajouter_echeance","noter_depense","noter_rentree","lire_agenda","retirer_habitude"]; l.sort((a,b) => ordre.indexOf(a.name) - ordre.indexOf(b.name)); opts.tools = l.slice(0, toolsMax); } else opts.cache = false;
+  if (toolsOk){ let l = (S.canWrite ? TOOLS : TOOLS.filter(t => t.name === "lire_agenda")).filter(t => mcp || t.name !== "lire_agenda").filter(t => BUDGET || !/^noter_(depense|rentree)$/.test(t.name)); const ordre = ["ajouter_tache","cocher_tache","cocher_habitude","ajouter_habitude","changer_theme","creer_projet","modifier_projet","ajouter_chiffre","ajouter_echeance","noter_idee","noter_depense","noter_rentree","lire_agenda","retirer_habitude"]; l.sort((a,b) => ordre.indexOf(a.name) - ordre.indexOf(b.name)); opts.tools = l.slice(0, toolsMax); } else opts.cache = false;
   if (img && imagesOk) opts.images = [img];
   if (voice) opts.modelTier = "quick";
   try {
@@ -2129,6 +2157,12 @@ if (!C || typeof C.use !== "function"){
     db.collection("habitudes_log").orderBy("date","desc").limit(90).onSnapshot(snap => {
       S.hlog = new Map(snap.docs.map(x => { const d = x.data(); return [d.date || x.id, Array.isArray(d.fait) ? d.fait : []]; }));
       render();
+    }, () => {});
+    db.collection("idees").orderBy("at","desc").limit(10).onSnapshot(snap => {
+      S.idees = snap.docs.map(x => x.data()).filter(i => i && i.texte); render();
+    }, () => {});
+    db.doc("programmes/actuel").onSnapshot(snap => {
+      S.prog = snap.exists ? snap.data() : null; render();
     }, () => {});
     db.collection("budget_ops").orderBy("at","desc").limit(1000).onSnapshot(snap => {
       S.ops = snap.docs.map(x => x.data()).filter(o => o && o.env && isFinite(Number(o.montant)));

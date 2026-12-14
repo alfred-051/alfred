@@ -1,5 +1,10 @@
 # Versions
 
+## 2.4.0 (14/12/2026)
+- Page : case « Noter une idée » sur l'accueil (et outil `noter_idee` dans le chat) ; la mise à jour range les idées dans `00-inbox` et les marque « rangée ». Carte « Programme de la semaine » sur l'accueil. Barre du bas du téléphone sur une seule ligne, quel que soit le nombre d'onglets.
+- Programme de la semaine : tableau Actif / Passif (ce qui demande ton temps, ce qui avance sans toi) et bloc « Lancer puis réviser » (tu lances Claude, tu travailles 30 min, tu valides).
+- Studio vidéo 1.2.0 : le réalisme 3D par 5 couches (matières, lumière visible, brouillard, reflets, halo/grain/vignette) avec le code, une image par idée avec un fil conducteur visuel, les 6 principes d'animation (chevauchement, anticipation, décalage, flou, composition, easing), un seul gros impact sonore.
+
 ## 2.3.0 (13/12/2026)
 - Nouveau module **Budget** : un onglet Budget dans la page Alfred, des enveloppes virtuelles sur un seul compte (Sécurité, Projet, Plaisir par défaut, tout se change), dépense notée avec sa raison qui choisit l'enveloppe, argent reçu réparti selon ta règle (Sécurité remise à 50 €, puis 50/50), tableau Reçu / Dépensé, vérification avec le vrai compte, outils `noter_depense` et `noter_rentree` dans le chat. 100 % manuel, aucune donnée bancaire, jamais de conseil.
 - Studio vidéo 1.1.0 : le mouvement d'abord (caméra jamais immobile, contrastes d'échelle), la 3D dessin animé dans Remotion au lieu de Blender image par image (recette et pièges dans `references/3d-remotion.md`), la voix envoyée en un seul bloc et mesurée avant le montage (`mesurer_voix.py`), un script juste du premier coup.
